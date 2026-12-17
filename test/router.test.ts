@@ -140,15 +140,53 @@ describe('living inside Home Assistant', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps its place when the same dashboard is opened from the sidebar', () => {
+  const sidebar = async (detail = { replace: false }) => {
+    const popped = new Promise<void>((done) => {
+      window.addEventListener('popstate', () => setTimeout(done), { once: true });
+      setTimeout(done, 50);
+    });
+    if (detail.replace) history.replaceState(null, '', location.pathname);
+    else history.pushState(null, '', location.pathname);
+    window.dispatchEvent(new CustomEvent('location-changed', { detail }));
+    await popped;
+  };
+
+  it('keeps its place when the same dashboard is opened from the sidebar, and Back still goes up at once', async () => {
     const { router, onChange } = make();
     router.connect();
     router.go({ level: 'inside' });
     onChange.mockClear();
-    history.pushState(null, '', location.pathname);
-    window.dispatchEvent(new CustomEvent('location-changed'));
+    await sidebar();
+    await sidebar();
     expect(location.hash).toBe('#inside');
     expect(onChange).not.toHaveBeenCalled();
+    await back();
+    expect(router.route).toEqual({ level: 'outside' });
+  });
+
+  it('does not go back when Home Assistant replaced the entry', async () => {
+    const { router } = make();
+    router.connect();
+    router.go({ level: 'inside' });
+    await sidebar({ replace: true });
+    expect(location.hash).toBe('#inside');
+    expect(router.route).toEqual({ level: 'inside' });
+  });
+
+  it.each(['last', 'outside'] as const)('restores a dropped address without growing history (start: %s)', async (start) => {
+    const { router } = make(start);
+    router.connect();
+    router.go({ level: 'inside' });
+    router.go(living);
+    router.disconnect();
+    history.replaceState(history.state, '', `${location.pathname}?edit=1`); // Home Assistant enters edit mode
+    const length = history.length;
+    router.connect();
+    expect(router.route).toEqual(living);
+    expect(location.search + location.hash).toBe('?edit=1#living');
+    expect(history.length).toBe(length);
+    await back();
+    expect(router.route).toEqual({ level: 'inside' });
   });
 
   it('does not touch the address of another page', () => {

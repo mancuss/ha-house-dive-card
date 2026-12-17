@@ -6,6 +6,8 @@ export interface RouterOptions {
   storageKey: string;
   /** Keep the level to itself: no address, history or memory (editor preview). */
   isolated?: boolean;
+  /** Where an isolated router starts. */
+  initial?: Route;
   onChange(route: Route): void;
 }
 
@@ -23,17 +25,25 @@ const same = (a: Route, b: Route) => hashOf(a) === hashOf(b);
 export class Router {
   private current: Route = OUTSIDE;
   private path = '';
+  private search = '';
 
   constructor(private readonly options: RouterOptions) {}
 
   get route(): Route { return this.current; }
 
   connect(): void {
-    if (this.options.isolated) return;
+    if (this.options.isolated) {
+      this.current = this.parse(hashOf(this.options.initial ?? OUTSIDE)) ?? OUTSIDE;
+      return;
+    }
     this.path = location.pathname;
+    this.search = location.search;
     const fromAddress = this.parse(location.hash);
-    this.current = fromAddress ?? this.remembered() ?? OUTSIDE;
-    if (!fromAddress || history.state?.hdc !== depthOf(fromAddress)) this.seed();
+    const stored = this.stored();
+    const kept = !location.hash && stored && history.state?.hdc === depthOf(stored) ? stored : null;
+    this.current = fromAddress ?? kept ?? (this.options.start === 'last' ? stored : null) ?? OUTSIDE;
+    if (kept) this.write(kept, false); // Home Assistant dropped only the address, our history is still there
+    else if (!fromAddress || history.state?.hdc !== depthOf(fromAddress)) this.seed();
     this.remember();
     window.addEventListener('popstate', this.onAddress);
     window.addEventListener('location-changed', this.onAddress);
@@ -67,10 +77,14 @@ export class Router {
     this.set(parent);
   }
 
-  private readonly onAddress = () => {
+  private readonly onAddress = (e: Event) => {
     if (location.pathname !== this.path) return; // Home Assistant moved to another page
     const route = this.parse(location.hash);
-    if (!route) this.write(this.current, false);
+    const pushed = e.type === 'location-changed' && !(e as CustomEvent).detail?.replace;
+    const duplicate = pushed && !location.hash && location.search === this.search && history.state?.hdc === undefined;
+    this.search = location.search;
+    if (duplicate) history.back(); // this dashboard was chosen in the sidebar again
+    else if (!route) this.write(this.current, false);
     else if (!same(route, this.current)) this.set(route);
   };
 
@@ -103,8 +117,7 @@ export class Router {
     return this.options.roomIds.includes(id) ? { level: 'room', room: id } : null;
   }
 
-  private remembered(): Route | null {
-    if (this.options.start !== 'last') return null;
+  private stored(): Route | null {
     try { return this.parse(localStorage.getItem(this.options.storageKey)); } catch { return null; }
   }
 

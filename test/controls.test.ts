@@ -103,6 +103,16 @@ describe('climate', () => {
     expect(calls()).toEqual([['climate.set_temperature', { temperature: 20.5 }]]);
   });
 
+  it('sends a change of mind before the first change is confirmed', async () => {
+    await control('hdc-climate', 'climate.a', trv());
+    $(el, '.warmer').click();
+    vi.advanceTimersByTime(650);
+    await el.updateComplete;
+    $(el, '.cooler').click();
+    vi.advanceTimersByTime(650);
+    expect(calls().map(([, d]: any) => d.temperature)).toEqual([21.5, 21]);
+  });
+
   it('offers only known modes', async () => {
     await control('hdc-climate', 'climate.a', trv());
     expect($$(el, '.mode').map((b) => b.dataset.mode)).toEqual(['off', 'auto', 'heat']);

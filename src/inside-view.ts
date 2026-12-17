@@ -3,6 +3,7 @@ import type { Actions } from './actions';
 import { t } from './i18n';
 import { cssTransform, fitPicture, focusTransform, isNarrow, panelWidth, type Box, type Size } from './layout';
 import { heatColor, roomDevices, roomSummary, type RoomDevices, type RoomSummary } from './room-devices';
+import { PictureGuard } from './picture-guard';
 import { shared } from './styles';
 import type { Config, Hass, RoomConfig } from './types';
 
@@ -14,7 +15,7 @@ interface RoomView { room: RoomConfig; devices: RoomDevices; summary: RoomSummar
 export class InsideView extends LitElement {
   static properties = {
     config: { attribute: false }, hass: { attribute: false }, actions: { attribute: false }, room: { attribute: false }, tick: { type: Number },
-    size: { state: true }, aspect: { state: true }, broken: { state: true }, heat: { state: true },
+    size: { attribute: false }, aspect: { state: true }, heat: { state: true },
   };
   declare config: Config;
   declare hass: Hass;
@@ -22,11 +23,11 @@ export class InsideView extends LitElement {
   /** The room to zoom on, or null for the whole plan. */
   declare room: string | null;
   declare tick: number;
+  /** Measured by the card, because this view is hidden before the first dive. */
   declare size: Size;
   declare aspect: number;
-  declare broken: boolean;
   declare heat: boolean;
-  private observer?: ResizeObserver;
+  private readonly guard = new PictureGuard(this);
 
   static styles = [shared, css`
     :host { display: block; position: absolute; inset: 0; overflow: hidden; }
@@ -46,6 +47,7 @@ export class InsideView extends LitElement {
     .label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: stretch; white-space: nowrap; }
     .open { text-align: left; padding: 6px 11px; min-height: 44px; font-size: 14px; font-weight: 500; }
     .open small { display: block; font-size: 13px; opacity: 0.85; font-weight: 400; }
+    .open .error { color: #ff9d9d; opacity: 1; }
     .flame { color: #ff9a4d; --mdc-icon-size: 16px; vertical-align: -3px; }
     .bulb { width: 44px; min-height: 44px; display: grid; place-items: center; border-left: 1px solid rgba(124, 170, 255, 0.2); color: #9fb2d6; }
     .bulb[aria-pressed='true'] { color: #ffc94a; filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.8)); }
@@ -67,25 +69,8 @@ export class InsideView extends LitElement {
     this.room = null;
     this.size = { width: 1400, height: 800 };
     this.aspect = 4 / 3;
-    this.broken = false;
     this.heat = false;
     try { this.heat = localStorage.getItem(HEAT_KEY) === 'on'; } catch { /* storage may be blocked */ }
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (typeof ResizeObserver === 'undefined') return;
-    this.observer = new ResizeObserver(() => this.resized(this.clientWidth, this.clientHeight));
-    this.observer.observe(this);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.observer?.disconnect();
-  }
-
-  resized(width: number, height: number): void {
-    if (width && height && (width !== this.size.width || height !== this.size.height)) this.size = { width, height };
   }
 
   private get narrow(): boolean { return isNarrow(this.size); }
@@ -115,6 +100,7 @@ export class InsideView extends LitElement {
     const inside = this.config.inside;
     if (!inside) return nothing;
     const box = this.pictureBox;
+    const broken = this.guard.failed(inside.image);
     const views = inside.rooms.map((room): RoomView => {
       const devices = roomDevices(this.hass, room);
       return { room, devices, summary: roomSummary(this.hass, devices) };
@@ -123,11 +109,11 @@ export class InsideView extends LitElement {
     const transform = target ? `transform:${cssTransform(focusTransform(target.outline, box, this.roomArea))}` : '';
     return html`<div class=${this.narrow ? 'narrow' : ''}>
       <div class="stage" style="left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;${transform}">
-        ${this.broken ? nothing : html`<img class="picture" alt="" draggable="false" src=${inside.image} @load=${this.onLoad} @error=${() => { this.broken = true; }}>
+        ${broken ? nothing : html`<img class="picture" alt="" draggable="false" src=${inside.image} @load=${this.onLoad} @error=${() => this.guard.fail(inside.image)}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">${views.map((v) => this.shapes(v))}</svg>
           ${target ? nothing : views.map((v) => this.label(v))}`}
       </div>
-      ${!target && (this.broken || this.narrow) ? this.list(views) : nothing}
+      ${!target && (broken || this.narrow) ? this.list(views, broken) : nothing}
       ${target ? nothing : this.tools()}
     </div>`;
   }
@@ -164,10 +150,15 @@ export class InsideView extends LitElement {
     return s.heating ? html`<ha-icon class="flame" icon="mdi:fire" title=${t('heating', this.hass.language)}></ha-icon>` : nothing;
   }
 
+  private error({ devices }: RoomView) {
+    return devices.lights.some((id) => this.actions.pending(id, 'state')?.error)
+      ? html`<small class="error" role="alert">${t('failed', this.hass.language)}</small>` : nothing;
+  }
+
   private bulb({ room, devices, summary }: RoomView) {
     if (!summary.lightsTotal) return nothing;
-    const requested = this.actions.pending(devices.lights[0], 'state');
-    const on = requested && !requested.error ? requested.value === 'on' : summary.lightsOn > 0;
+    const requested = devices.lights.map((id) => this.actions.pending(id, 'state')).find((p) => p && !p.error);
+    const on = requested ? requested.value === 'on' : summary.lightsOn > 0;
     return html`<button class="bulb" aria-pressed=${on ? 'true' : 'false'} aria-label="${room.name}: ${t('lights_toggle', this.hass.language)}"
       @click=${(e: Event) => { e.stopPropagation(); void this.actions.toggleLights(devices.lights); }}><ha-icon icon="mdi:lightbulb"></ha-icon></button>`;
   }
@@ -179,14 +170,14 @@ export class InsideView extends LitElement {
     if (this.narrow && !values) return nothing;
     return html`<div class="label glass" data-room=${room.id} style="left:${room.label[0]}%;top:${room.label[1]}%">
       <button class="open" aria-label=${[room.name, values].filter(Boolean).join(': ')} @click=${() => this.open(room.id)}>
-        ${this.narrow ? values : html`${room.name}${this.flame(summary)}${values ? html`<small>${values}</small>` : nothing}`}</button>
+        ${this.narrow ? values : html`${room.name}${this.flame(summary)}${values ? html`<small>${values}</small>` : nothing}${this.error(v)}`}</button>
       ${this.narrow ? nothing : this.bulb(v)}</div>`;
   }
 
-  private list(views: RoomView[]): TemplateResult {
-    return html`<div class="list" style="top:${this.broken ? 76 : this.planHeight + 12}px">${views.map((v) => html`
+  private list(views: RoomView[], broken: boolean): TemplateResult {
+    return html`<div class="list" style="top:${broken ? 76 : this.planHeight + 12}px">${views.map((v) => html`
       <div class="item glass"><button class="open" @click=${() => this.open(v.room.id)}>${v.room.name}${this.flame(v.summary)}
-        <small>${this.values(v.summary, false) || '–'}</small></button>${this.bulb(v)}</div>`)}</div>`;
+        <small>${this.values(v.summary, false) || '–'}</small>${this.error(v)}</button>${this.bulb(v)}</div>`)}</div>`;
   }
 
   private tools(): TemplateResult {

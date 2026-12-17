@@ -5,6 +5,7 @@ import { FlowLayer, type NodeName } from './flow-layer';
 import { t } from './i18n';
 import { boundingBox, fitPicture, isNarrow, type Box, type Size } from './layout';
 import { moreInfo } from './navigate';
+import { PictureGuard } from './picture-guard';
 import { formatEnergy, formatPower, type EnergyState, type Reading } from './readings';
 import { COLORS, shared } from './styles';
 import type { Config, Hass, Point } from './types';
@@ -24,16 +25,16 @@ interface NodeText { main: string; sub?: string }
 export class OutsideView extends LitElement {
   static properties = {
     config: { attribute: false }, hass: { attribute: false }, energy: { attribute: false },
-    size: { state: true }, aspect: { state: true }, broken: { state: true },
+    size: { attribute: false }, aspect: { state: true },
   };
   declare config: Config;
   declare hass: Hass;
   declare energy: EnergyState | null;
+  /** Measured by the card, because this view may be hidden. */
   declare size: Size;
   declare aspect: number;
-  declare broken: string | null;
   private layer?: FlowLayer;
-  private observer?: ResizeObserver;
+  private readonly guard = new PictureGuard(this);
 
   static styles = [shared, css`
     :host { display: block; position: absolute; inset: 0; overflow: hidden; }
@@ -55,7 +56,7 @@ export class OutsideView extends LitElement {
     .marker small, .item small { display: block; font-size: 12px; opacity: 0.8; }
     .marker .hint { color: #8fc0ff; display: none; }
     .touch .marker .hint, .marker:hover .hint, .marker:focus-visible .hint, svg.outline:hover ~ .home .hint, svg.outline:focus-within ~ .home .hint { display: block; }
-    .stale .marker:not(.entity), .stale .item, .stale .summary { filter: grayscale(1); opacity: 0.65; }
+    .stale .marker:not(.entity), .stale .item:not(.entity), .stale .summary { filter: grayscale(1); opacity: 0.65; }
     .top { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 18px; pointer-events: none; z-index: 1; }
     h1 { margin: 0; font-size: 24px; font-weight: 600; }
     .weather { display: flex; align-items: center; gap: 8px; font-size: 17px; }
@@ -64,7 +65,7 @@ export class OutsideView extends LitElement {
     .summary, .stale-note, .picture-error { padding: 9px 14px; font-size: 14px; }
     .stale-note { color: #ffd38a; }
     .picture-error { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); }
-    .list { position: absolute; left: 16px; right: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .list { position: absolute; left: 16px; right: 16px; bottom: 68px; overflow-y: auto; align-content: start; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .item { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 60px; text-align: left; }
     .narrow .marker { padding: 0; width: 44px; min-width: 44px; justify-content: center; border-radius: 50%; }
     .narrow .marker span { display: none; }
@@ -79,26 +80,16 @@ export class OutsideView extends LitElement {
     this.energy = null;
     this.size = { width: 1400, height: 800 };
     this.aspect = 16 / 9;
-    this.broken = null;
   }
 
   connectedCallback(): void {
     super.connectedCallback();
-    if (typeof ResizeObserver !== 'undefined') {
-      this.observer = new ResizeObserver(() => this.resized(this.clientWidth, this.clientHeight));
-      this.observer.observe(this);
-    }
     if (this.layer) this.layer.start();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.observer?.disconnect();
     this.layer?.stop();
-  }
-
-  resized(width: number, height: number): void {
-    if (width && height && (width !== this.size.width || height !== this.size.height)) this.size = { width, height };
   }
 
   private get narrow(): boolean { return isNarrow(this.size); }
@@ -153,7 +144,7 @@ export class OutsideView extends LitElement {
         ${energy ? (['solar', 'battery', 'grid', 'home'] as NodeName[]).map((n) => (energy[n] ? this.marker(n, energy[n]!.position) : nothing)) : this.enterButton()}
         ${outside.markers.map((m) => this.entityMarker(m.entity, m.position, m.name))}
       </div>
-      ${this.narrow && energy ? this.list() : nothing}
+      ${this.narrow && (energy || outside.markers.length) ? this.list() : nothing}
       <div class="bottom">${this.summary()}${this.staleNote()}</div>
       <hdc-details .config=${this.config} .hass=${this.hass} .energy=${this.energy}></hdc-details>
     </div>`;
@@ -164,15 +155,13 @@ export class OutsideView extends LitElement {
     const day = this.hass.states['sun.sun']?.state === 'above_horizon';
     const src = day && image_day ? image_day : image;
     const filter = day && !image_day ? 'brightness(1.15)' : '';
-    return html`
-      <img class="picture" alt="" draggable="false" src=${src} style=${filter ? `filter: ${filter}` : ''}
-        ?hidden=${this.broken === src} @load=${this.onLoad} @error=${() => { this.broken = src; }}>
-      ${this.broken === src ? html`<div class="picture-error glass">${t('picture_error', this.locale)}</div>` : nothing}`;
+    if (this.guard.failed(src)) return html`<div class="picture-error glass">${t('picture_error', this.locale)}</div>`;
+    return html`<img class="picture" alt="" draggable="false" src=${src} style=${filter ? `filter: ${filter}` : ''}
+      @load=${this.onLoad} @error=${() => this.guard.fail(src)}>`;
   }
 
   private onLoad(e: Event): void {
     const img = e.target as HTMLImageElement;
-    this.broken = null;
     if (img.naturalWidth && img.naturalHeight) this.aspect = img.naturalWidth / img.naturalHeight;
   }
 
@@ -206,19 +195,24 @@ export class OutsideView extends LitElement {
       aria-label=${t('enter_house', this.locale)} @click=${this.enter}><ha-icon icon="mdi:home"></ha-icon><span><b>${t('enter', this.locale)}</b></span></button>`;
   }
 
-  private entityMarker(entity: string, [x, y]: Point, name?: string): TemplateResult {
+  private describe(entity: string, name?: string): { label: string; value: string; icon: string } {
     const state = this.hass.states[entity];
     const isCamera = entity.startsWith('camera.');
     const label = name ?? state?.attributes.friendly_name ?? entity;
     const value = isCamera ? '' : state ? (this.hass.formatEntityState?.(state) ?? state.state) : t('no_data', this.locale);
     const icon = isCamera ? 'mdi:cctv' : (state?.attributes.icon ?? 'mdi:information-outline');
+    return { label, value, icon };
+  }
+
+  private entityMarker(entity: string, [x, y]: Point, name?: string): TemplateResult {
+    const { label, value, icon } = this.describe(entity, name);
     return html`<button class="marker glass entity" style="left:${x}%;top:${y}%;--node:#c4b5fd" aria-label=${value ? `${label}: ${value}` : label}
       @click=${() => moreInfo(this, entity)}><ha-icon icon=${icon}></ha-icon><span><b>${label}</b>${value ? html`<small>${value}</small>` : nothing}</span></button>`;
   }
 
   private list(): TemplateResult {
-    const energy = this.config.outside.energy!;
-    const nodes = (['solar', 'battery', 'grid', 'home'] as NodeName[]).filter((n) => energy[n]);
+    const { energy, markers } = this.config.outside;
+    const nodes = (['solar', 'battery', 'grid', 'home'] as NodeName[]).filter((n) => energy?.[n]);
     return html`<div class="list" style="top:${this.pictureHeight + 12}px">${nodes.map((n) => {
       const { main, sub } = this.text(n);
       const body = html`<ha-icon icon=${NODE_ICON[n]}></ha-icon><span><small>${t(n, this.locale)}</small><b>${main}</b>${sub ? html`<small>${sub}</small>` : nothing}</span>`;
@@ -226,6 +220,10 @@ export class OutsideView extends LitElement {
       return n === 'home'
         ? html`<div class="item glass" style=${style}>${body}</div>`
         : html`<button class="item glass" style=${style} aria-label=${this.label(n)} @click=${(e: Event) => this.details(n, e)}>${body}</button>`;
+    })}${markers.map((m) => {
+      const { label, value, icon } = this.describe(m.entity, m.name);
+      return html`<button class="item entity glass" style="--node:#c4b5fd" aria-label=${value ? `${label}: ${value}` : label} @click=${() => moreInfo(this, m.entity)}>
+        <ha-icon icon=${icon}></ha-icon><span>${value ? html`<small>${label}</small><b>${value}</b>` : html`<b>${label}</b>`}</span></button>`;
     })}</div>`;
   }
 

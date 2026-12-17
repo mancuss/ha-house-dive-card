@@ -46,7 +46,7 @@ export class ClimateControl extends Control {
     const value = this.draft;
     if (value === null) return;
     this.draft = null;
-    if (value === this.state?.attributes.temperature) return;
+    if (value === this.current('target', this.state?.attributes.temperature)) return;
     this.call('target', value, 'climate.set_temperature', { temperature: value }, (e) => e.attributes.temperature === value);
   }
 

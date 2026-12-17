@@ -1,10 +1,13 @@
 import { css, html, LitElement, nothing, type TemplateResult } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 import type { Actions } from './actions';
 import './controls';
 import { t, type TextKey } from './i18n';
 import { roomDevices } from './room-devices';
 import { shared } from './styles';
 import type { Config, Hass, RoomConfig } from './types';
+
+interface Row { id: string; body: TemplateResult }
 
 /** Level 3: everything that can be controlled in one room. */
 export class RoomPanel extends LitElement {
@@ -57,8 +60,10 @@ export class RoomPanel extends LitElement {
     const lang = this.hass.language;
     const d = roomDevices(this.hass, room);
     const anyOn = d.lights.some((id) => this.hass.states[id]?.state === 'on');
-    const section = (kind: TextKey, rows: TemplateResult[], action: unknown = nothing) =>
-      rows.length ? html`<section class="glass" data-kind=${kind}><h3>${t(kind, lang)}${action}</h3>${rows}</section>` : nothing;
+    // Keyed: a control must never be reused for another entity, it may still have a change to send.
+    const rows = (ids: string[], row: (id: string) => TemplateResult): Row[] => ids.map((id) => ({ id, body: row(id) }));
+    const section = (kind: TextKey, list: Row[], action: unknown = nothing) => (list.length
+      ? html`<section class="glass" data-kind=${kind}><h3>${t(kind, lang)}${action}</h3>${repeat(list, (r) => r.id, (r) => r.body)}</section>` : nothing);
     const { hass, actions, tick } = this;
     const measured = [d.temperature, d.humidity].filter((id) => id && !id.startsWith('climate.'));
     const empty = !measured.length && [d.lights, d.switches, d.climate, d.media, d.covers, d.cameras, d.others].every((l) => !l.length);
@@ -71,16 +76,16 @@ export class RoomPanel extends LitElement {
         <h2>${room.name}</h2>
         ${empty ? html`<div class="empty glass">${t('empty_room', lang)}</div>` : nothing}
         ${section('lights', [
-          ...d.lights.map((id) => html`<hdc-light .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-light>`),
-          ...d.switches.map((id) => html`<hdc-switch .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-switch>`),
+          ...rows(d.lights, (id) => html`<hdc-light .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-light>`),
+          ...rows(d.switches, (id) => html`<hdc-switch .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-switch>`),
         ], allOff)}
-        ${section('climate', d.climate.map((id) => html`<hdc-climate .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-climate>`))}
-        ${section('media', d.media.map((id) => html`<hdc-media .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-media>`))}
-        ${section('covers', d.covers.map((id) => html`<hdc-cover .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-cover>`))}
-        ${section('cameras', d.cameras.map((id) => html`<hdc-camera .hass=${hass} .actions=${actions} .entity=${id}></hdc-camera>`))}
-        ${section('sensors', measured.map((id) => html`<hdc-sensor .hass=${hass} .actions=${actions} .entity=${id!}
+        ${section('climate', rows(d.climate, (id) => html`<hdc-climate .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-climate>`))}
+        ${section('media', rows(d.media, (id) => html`<hdc-media .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-media>`))}
+        ${section('covers', rows(d.covers, (id) => html`<hdc-cover .hass=${hass} .actions=${actions} .tick=${tick} .entity=${id}></hdc-cover>`))}
+        ${section('cameras', rows(d.cameras, (id) => html`<hdc-camera .hass=${hass} .actions=${actions} .entity=${id}></hdc-camera>`))}
+        ${section('sensors', rows(measured as string[], (id) => html`<hdc-sensor .hass=${hass} .actions=${actions} .entity=${id}
           .name=${t(id === d.humidity ? 'humidity' : 'temperature', lang)} .color=${id === d.humidity ? '#60a5fa' : '#ffb84d'}></hdc-sensor>`))}
-        ${section('others', d.others.map((o) => html`<hdc-other .hass=${hass} .actions=${actions} .entity=${o.entity} .name=${o.name}></hdc-other>`))}
+        ${section('others', d.others.map((o) => ({ id: o.entity, body: html`<hdc-other .hass=${hass} .actions=${actions} .entity=${o.entity} .name=${o.name}></hdc-other>` })))}
       </div>`;
   }
 }

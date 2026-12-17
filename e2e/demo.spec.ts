@@ -117,7 +117,35 @@ test('works with the keyboard alone', async ({ page }) => {
   await outside(page);
 });
 
-test('keeps the house in place while diving', async ({ page }) => {
+for (const viewport of [null, { width: 1920, height: 1080 }, { width: 1024, height: 768 }]) {
+  test(`the first dive keeps the house in place (${viewport?.width ?? 'default'})`, async ({ page }) => {
+    test.skip(Boolean(viewport) && phone(), 'desktop sizes');
+    if (viewport) {
+      await page.setViewportSize(viewport);
+      await page.reload();
+    }
+    await page.waitForTimeout(300);
+    await enter(page);
+    await page.waitForFunction(() => document.querySelector('house-dive-card')!.shadowRoot!.querySelector('hdc-outside')!.getAnimations().length > 0);
+    const gap = await page.evaluate(async () => {
+      const root = document.querySelector('house-dive-card')! as any;
+      const [out, inn] = ['hdc-outside', 'hdc-inside'].map((tag) => root.shadowRoot.querySelector(tag));
+      for (const view of [out, inn]) for (const a of view.getAnimations()) { a.pause(); a.currentTime = 799.9; }
+      const { anchors } = root.config.transition;
+      const at = (view: any, [x, y]: number[]) => {
+        const r = view.shadowRoot.querySelector('.stage').getBoundingClientRect();
+        return [r.left + (x / 100) * r.width, r.top + (y / 100) * r.height];
+      };
+      return Math.max(...[0, 1].flatMap((i) => {
+        const [a, b] = [at(out, anchors.outside[i]), at(inn, anchors.inside[i])];
+        return [Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+      }));
+    });
+    expect(gap).toBeLessThan(3);
+  });
+}
+
+test('shows the middle of a dive', async ({ page }) => {
   await page.waitForTimeout(300);
   await enter(page);
   await page.waitForFunction(() => document.querySelector('house-dive-card')!.shadowRoot!.querySelector('hdc-outside')!.getAnimations().length > 0);

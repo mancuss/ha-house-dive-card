@@ -72,6 +72,8 @@ export class Actions {
     try {
       await hass.callService(call.domain, call.service, call.data ?? {}, { entity_id: target });
       if (!confirmed) for (const { id, request } of mine) if (this.requests.get(id) === request) this.forget(id);
+      this.hassChanged(); // the device may already be in the requested state
+      this.onChange();
     } catch {
       for (const { id, request } of mine) this.fail(id, request);
     }

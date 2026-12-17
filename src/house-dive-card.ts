@@ -29,10 +29,8 @@ export class HouseDiveCard extends LitElement {
   declare size: Size;
   declare tick: number;
   declare now: number;
-  /** Set by Home Assistant while the card is shown in its editor. */
-  preview = false;
-
   private currentHass?: Hass;
+  private inEditor = false;
   private tracked = new Set<string>();
   private router?: Router;
   private readonly actions = new Actions(() => this.currentHass!, () => { this.tick++; });
@@ -70,6 +68,14 @@ export class HouseDiveCard extends LitElement {
     this.config = normalizeConfig(raw);
     if (this.currentHass) this.tracked = trackedEntities(this.currentHass, this.config);
     if (this.isConnected) this.startRouter();
+  }
+
+  /** Home Assistant sets this in edit mode, after it has already put the card on the page. */
+  get preview(): boolean { return this.inEditor; }
+  set preview(preview: boolean) {
+    if (preview === this.inEditor) return;
+    this.inEditor = preview;
+    if (this.isConnected && this.config) this.startRouter();
   }
 
   get hass(): Hass { return this.currentHass!; }
@@ -122,6 +128,7 @@ export class HouseDiveCard extends LitElement {
       start: this.config!.start,
       storageKey: `house-dive:${location.pathname}`,
       isolated: this.preview,
+      initial: this.route,
       onChange: (route) => void this.move(route),
     });
     this.router.connect();
@@ -186,8 +193,8 @@ export class HouseDiveCard extends LitElement {
         @hdc-enter=${() => config.inside && this.router!.go({ level: 'inside' })}
         @hdc-room=${(e: CustomEvent<string>) => this.router!.go({ level: 'room', room: e.detail })}>
         ${config.inside ? html`<hdc-inside ?inert=${outside} ?hidden=${outside && leaving !== 'inside'}
-          .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room}></hdc-inside>` : nothing}
-        <hdc-outside ?inert=${!outside} ?hidden=${!outside && leaving !== 'outside'} .config=${config} .hass=${hass} .energy=${energy}></hdc-outside>
+          .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room} .size=${this.size}></hdc-inside>` : nothing}
+        <hdc-outside ?inert=${!outside} ?hidden=${!outside && leaving !== 'outside'} .config=${config} .hass=${hass} .energy=${energy} .size=${this.size}></hdc-outside>
         ${room ? html`<hdc-room style="width:${panelWidth(this.size)}px" .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room}></hdc-room>` : nothing}
         ${outside ? nothing : html`<button class="back glass" @click=${() => this.router!.up()}><ha-icon icon="mdi:arrow-left"></ha-icon>${t('back', hass.language)}</button>`}
       </div>`;

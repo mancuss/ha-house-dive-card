@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/inside-view';
 import type { InsideView } from '../src/inside-view';
 import { normalizeConfig } from '../src/config';
@@ -45,6 +45,12 @@ describe('floor plan', () => {
     expect(roomHeard).not.toHaveBeenCalled();
   });
 
+  it('says when switching the lights did not work', async () => {
+    const el = await view({ actions: { ...actions, pending: (id: string) => (id === 'light.sofa' ? { value: undefined, error: true } : undefined) } });
+    expect($(el, '.label[data-room=living] [role=alert]').textContent).toContain("Didn't work");
+    expect($(el, '.label[data-room=hall] [role=alert]')).toBeNull();
+  });
+
   it('opens a room once from its outline, by mouse and keyboard, and from its label', async () => {
     const el = await view();
     const outline = $<SVGElement>(el, 'polygon.room[data-room=master]');
@@ -83,7 +89,7 @@ describe('floor plan', () => {
 
   it('lists the rooms below the picture on a phone', async () => {
     const el = await view();
-    el.resized(390, 800);
+    el.size = { width: 390, height: 800 };
     await el.updateComplete;
     expect($$(el, '.list .open')).toHaveLength(3);
     expect($(el, '.label[data-room=living]').textContent).not.toContain('49%');
@@ -100,5 +106,41 @@ describe('zoomed on a room', () => {
     el.room = null;
     await el.updateComplete;
     expect($(el, '.stage').style.transform).toBe('');
+  });
+});
+
+describe('a picture that failed', () => {
+  const images: any[] = [];
+  beforeEach(() => {
+    images.length = 0;
+    vi.useFakeTimers();
+    vi.stubGlobal('Image', class { onload?: () => void; src = ''; constructor() { images.push(this); } });
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('comes back when it can be loaded again', async () => {
+    const el = await view();
+    $(el, 'img.picture').dispatchEvent(new Event('error'));
+    await el.updateComplete;
+    expect($(el, 'img.picture')).toBeNull();
+    vi.advanceTimersByTime(30_000);
+    expect(images[0].src).toContain('/in.jpg');
+    images[0].onload();
+    await el.updateComplete;
+    expect($(el, 'img.picture')).not.toBeNull();
+    el.remove();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('is replaced by a corrected one', async () => {
+    const el = await view();
+    $(el, 'img.picture').dispatchEvent(new Event('error'));
+    await el.updateComplete;
+    const raw = structuredClone(rawConfig);
+    raw.inside.image = '/new.jpg';
+    el.config = normalizeConfig(raw);
+    await el.updateComplete;
+    expect($(el, 'img.picture').getAttribute('src')).toBe('/new.jpg');
+    el.remove();
   });
 });

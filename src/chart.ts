@@ -6,6 +6,7 @@ import type { Hass } from './types';
 
 const W = 280;
 const H = 64;
+const RELOAD_MS = 5 * 60_000;
 
 /** A 24-hour line chart of one entity. */
 export class HistoryChart extends LitElement {
@@ -13,6 +14,7 @@ export class HistoryChart extends LitElement {
   declare hass: Hass;
   declare entity: string;
   declare samples: Sample[] | null;
+  private timer?: ReturnType<typeof setInterval>;
 
   static styles = [shared, css`
     :host { display: block; }
@@ -28,12 +30,24 @@ export class HistoryChart extends LitElement {
     this.samples = null;
   }
 
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) void this.load(this.entity);
+    this.timer = setInterval(() => { if (!document.hidden) void this.load(this.entity); }, RELOAD_MS);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearInterval(this.timer);
+  }
+
   protected willUpdate(changed: Map<string, unknown>): void {
-    if (changed.has('entity') && this.entity) void this.load(this.entity);
+    if (!changed.has('entity') || !this.entity) return;
+    this.samples = null;
+    void this.load(this.entity);
   }
 
   private async load(entity: string): Promise<void> {
-    this.samples = null;
     let samples: Sample[] = [];
     try { samples = await fetchHistory(this.hass, entity, Date.now()); } catch { /* shown as "no history" */ }
     if (entity === this.entity) this.samples = samples;

@@ -69,6 +69,12 @@ describe('run', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('is satisfied at once when the device already was in the requested state', async () => {
+    const now = hass.states['light.a'].state;
+    await actions.run('light.a', 'state', now, { domain: 'light', service: 'x' }, (e) => e.state === now);
+    expect(actions.pending('light.a', 'state')).toBeUndefined();
+  });
+
   it('leaves no timers after dispose', () => {
     void turnOn();
     actions.dispose();

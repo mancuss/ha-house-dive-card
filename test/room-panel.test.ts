@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { Actions } from '../src/actions';
 import '../src/room-panel';
 import type { RoomPanel } from '../src/room-panel';
 import { normalizeConfig } from '../src/config';
@@ -18,6 +19,21 @@ async function panel(room: string, lights: [string, string][] = [['light.a', 'on
 }
 
 describe('room panel', () => {
+  it('sends a temperature to the room it was chosen in, even when another room is opened at once', async () => {
+    const trv = () => st('heat', undefined, 0, { temperature: 21, min_temp: 5, max_temp: 30, target_temp_step: 0.5 });
+    const hass = makeHass({ 'climate.a': trv(), 'climate.b': trv() }, { entities: {
+      'climate.a': { entity_id: 'climate.a', area_id: 'living' }, 'climate.b': { entity_id: 'climate.b', area_id: 'master' },
+    } });
+    const real = new Actions(() => hass, () => undefined);
+    const el = await mount<RoomPanel>('hdc-room', { config: normalizeConfig(rawConfig), hass, actions: real, room: 'living' } as any);
+    $($(el, 'hdc-climate'), '.warmer').click();
+    el.room = 'master';
+    await el.updateComplete;
+    await new Promise((done) => setTimeout(done, 700));
+    expect((hass.callService as any).mock.calls).toEqual([['climate', 'set_temperature', { temperature: 21.5 }, { entity_id: 'climate.a' }]]);
+    real.dispose();
+  });
+
   it('shows sections in order and leaves out empty ones', async () => {
     const el = await panel('living');
     expect($$(el, 'section[data-kind]').map((s) => s.dataset.kind)).toEqual(['lights', 'climate', 'media', 'sensors']);

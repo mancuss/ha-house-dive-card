@@ -135,13 +135,24 @@ describe('picture', () => {
     expect($(await view(), 'img.picture').style.filter).toBe('');
   });
 
+  it('lists cameras on a phone too, because their marker may be off screen', async () => {
+    const el = await view();
+    el.size = { width: 390, height: 800 };
+    await el.updateComplete;
+    const info = vi.fn();
+    el.addEventListener('hass-more-info', (e: any) => info(e.detail));
+    const item = $$(el, '.list .item').find((i) => i.textContent!.includes('Parking'))!;
+    item.click();
+    expect(info).toHaveBeenCalledWith({ entityId: 'camera.parking' });
+  });
+
   it('lists the values below the picture on a phone', async () => {
     const el = await view();
-    el.resized(390, 800);
+    el.size = { width: 390, height: 800 };
     await el.updateComplete;
     expect($(el, '.list')).not.toBeNull();
     expect(el.pictureBox.width).toBeGreaterThan(390);
-    el.resized(1400, 800);
+    el.size = { width: 1400, height: 800 };
     await el.updateComplete;
     expect($(el, '.list')).toBeNull();
   });

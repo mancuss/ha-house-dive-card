@@ -62,6 +62,20 @@ describe('hdc-chart', () => {
     expect(el.shadowRoot!.textContent).not.toContain('200');
   });
 
+  it('keeps "last 24 hours" true while it stays open', async () => {
+    vi.useFakeTimers();
+    try {
+      const callWS = answer([{ s: '1', lu: sec(60) }, { s: '3', lu: sec(5) }]);
+      const el = await mount<HistoryChart>('hdc-chart', { hass: makeHass(states, { callWS }), entity });
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      expect(callWS).toHaveBeenCalledTimes(2);
+      expect($(el, 'path.line')).not.toBeNull();
+      el.remove();
+      await vi.advanceTimersByTimeAsync(60 * 60_000);
+      expect(callWS).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('does not ask again on every state update', async () => {
     const callWS = answer([]);
     const el = await mount<HistoryChart>('hdc-chart', { hass: makeHass(states, { callWS }), entity });

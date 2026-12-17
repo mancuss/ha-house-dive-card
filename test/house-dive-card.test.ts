@@ -98,6 +98,46 @@ describe('levels', () => {
     } finally { delete (HTMLElement.prototype as any).animate; }
   });
 
+  it('survives Home Assistant switching edit mode on and off', async () => {
+    card();
+    await el.updateComplete;
+    fire('hdc-outside', 'hdc-enter');
+    await el.updateComplete;
+    fire('hdc-inside', 'hdc-room', 'living');
+    await el.updateComplete;
+    const length = history.length;
+    // Home Assistant drops the hash, moves the card, and only then sets preview.
+    const toggle = async (preview: boolean) => {
+      history.replaceState(history.state, '', location.pathname + (preview ? '?edit=1' : ''));
+      const holder = document.createElement('div');
+      document.body.append(holder);
+      holder.append(el);
+      await Promise.resolve();
+      el.preview = preview;
+      await el.updateComplete;
+    };
+    await toggle(true);
+    expect(shown()).toEqual(['hdc-inside', 'hdc-room']);
+    const address = location.href;
+    fire('hdc-inside', 'hdc-room', 'master');
+    await el.updateComplete;
+    expect(location.href).toBe(address);
+    await toggle(false);
+    expect(history.length).toBe(length);
+    expect(location.hash).toBe('#living');
+    expect(($(el, 'hdc-room') as any).room).toBe('living');
+    await popped(() => history.back());
+    expect(shown()).toEqual(['hdc-inside']);
+  });
+
+  it('gives both pictures the real size before the first dive', async () => {
+    card();
+    el.size = { width: 390, height: 788 };
+    await el.updateComplete;
+    expect(($(el, 'hdc-inside') as any).size).toEqual({ width: 390, height: 788 });
+    expect(($(el, 'hdc-outside') as any).size).toEqual({ width: 390, height: 788 });
+  });
+
   it('never touches the address in the editor preview', async () => {
     el = document.createElement('house-dive-card') as HouseDiveCard;
     el.preview = true;
