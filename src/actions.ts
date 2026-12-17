@@ -28,7 +28,7 @@ export class Actions {
   async run<T>(
     entity: string, key: string, value: T,
     call: { domain: string; service: string; data?: object },
-    confirmed: (e: HassEntity) => boolean,
+    confirmed: ((e: HassEntity) => boolean) | null, // null: nothing to wait for
   ): Promise<void> {
     await this.send([entity], key, value, call, confirmed, entity);
   }
@@ -56,14 +56,14 @@ export class Actions {
   private async send(
     entities: string[], key: string, value: unknown,
     call: { domain: string; service: string; data?: object },
-    confirmed: (e: HassEntity) => boolean, target: string | string[],
+    confirmed: ((e: HassEntity) => boolean) | null, target: string | string[],
   ): Promise<void> {
     const hass = this.getHass();
     if (!entities.every((id) => isAvailable(hass.states[id]))) return;
     const mine = entities.map((entity) => {
       const id = `${entity}|${key}`;
       this.forget(id);
-      const request: Request = { value, error: false, confirmed, timer: undefined };
+      const request: Request = { value, error: false, confirmed: confirmed ?? (() => true), timer: undefined };
       request.timer = setTimeout(() => this.fail(id, request), CONFIRM_MS);
       this.requests.set(id, request);
       return { id, request };
@@ -71,6 +71,7 @@ export class Actions {
     this.onChange();
     try {
       await hass.callService(call.domain, call.service, call.data ?? {}, { entity_id: target });
+      if (!confirmed) for (const { id, request } of mine) if (this.requests.get(id) === request) this.forget(id);
     } catch {
       for (const { id, request } of mine) this.fail(id, request);
     }

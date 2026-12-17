@@ -63,6 +63,12 @@ describe('run', () => {
     expect(hass.callService).not.toHaveBeenCalled();
   });
 
+  it('expects no confirmation when there is nothing to confirm', async () => {
+    await actions.run('light.a', 'step', true, { domain: 'light', service: 'x' }, null);
+    expect(actions.pending('light.a', 'step')).toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('leaves no timers after dispose', () => {
     void turnOn();
     actions.dispose();

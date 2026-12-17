@@ -31,3 +31,22 @@ export function fitPicture(view: Size, aspect: number, focus?: Box): Box {
     height,
   };
 }
+
+export interface Transform { scale: number; x: number; y: number }
+
+export const cssTransform = (f: Transform): string => `translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
+
+const ROOM_MARGIN = 1.1;
+
+/** Moves the picture (transform-origin 0 0) so that an outline fills the middle of the view. */
+export function focusTransform(outline: Point[], picture: Box, view: Size): Transform {
+  const b = boundingBox(outline);
+  const px = { left: (b.left / 100) * picture.width, top: (b.top / 100) * picture.height, width: (b.width / 100) * picture.width, height: (b.height / 100) * picture.height };
+  const fit = Math.min(view.width / (px.width * ROOM_MARGIN), view.height / (px.height * ROOM_MARGIN));
+  const scale = Math.min(5, Math.max(1, fit));
+  return {
+    scale,
+    x: view.width / 2 - picture.left - (px.left + px.width / 2) * scale,
+    y: view.height / 2 - picture.top - (px.top + px.height / 2) * scale,
+  };
+}
