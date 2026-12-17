@@ -5,5 +5,5 @@ export default defineConfig({
     target: 'es2022',
     lib: { entry: 'src/house-dive-card.ts', formats: ['es'], fileName: () => 'house-dive-card.js' },
   },
-  test: { environment: 'jsdom', include: ['test/**/*.test.ts'] },
+  test: { environment: 'jsdom', execArgv: ['--no-experimental-webstorage'], include: ['test/**/*.test.ts'] },
 });
