@@ -115,16 +115,16 @@ export class OutsideView extends LitElement {
 
   private text(node: NodeName): NodeText {
     const e = this.energy;
-    const power = (r: Reading | undefined) => (typeof r === 'number' ? formatPower(Math.abs(r), this.lang) : t('no_data', this.lang));
+    const power = (r: Reading | undefined) => (typeof r === 'number' ? formatPower(Math.abs(r), this.locale) : t('no_data', this.locale));
     if (node !== 'battery' || !e || e.level === null) return { main: power(e?.[node]) };
-    const level = typeof e.level === 'number' ? `${Math.round(e.level)}%` : t('no_data', this.lang);
+    const level = typeof e.level === 'number' ? `${Math.round(e.level)}%` : t('no_data', this.locale);
     const sign = typeof e.battery === 'number' && Math.abs(e.battery) >= 1 ? (e.battery > 0 ? '+' : '−') : '';
     return { main: level, sub: sign + power(e.battery) };
   }
 
   private label(node: NodeName): string {
     const { main, sub } = this.text(node);
-    return [t(node, this.lang), [main, sub].filter(Boolean).join(', ')].join(': ');
+    return [t(node, this.locale), [main, sub].filter(Boolean).join(', ')].join(': ');
   }
 
   protected updated(): void {
@@ -168,7 +168,7 @@ export class OutsideView extends LitElement {
     return html`
       <img class="picture" alt="" draggable="false" src=${src} style=${filter ? `filter: ${filter}` : ''}
         ?hidden=${this.broken === src} @load=${this.onLoad} @error=${() => { this.broken = src; }}>
-      ${this.broken === src ? html`<div class="picture-error glass">${t('picture_error', this.lang)}</div>` : nothing}`;
+      ${this.broken === src ? html`<div class="picture-error glass">${t('picture_error', this.locale)}</div>` : nothing}`;
   }
 
   private onLoad(e: Event): void {
@@ -182,7 +182,7 @@ export class OutsideView extends LitElement {
     const open = Boolean(this.config.inside);
     return html`<svg class="outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden=${open ? 'false' : 'true'}>
       ${open
-        ? svg`<polygon class="house way-in" points=${d} role="button" tabindex="0" aria-label=${t('enter_house', this.lang)}
+        ? svg`<polygon class="house way-in" points=${d} role="button" tabindex="0" aria-label=${t('enter_house', this.locale)}
             @click=${this.enter} @keydown=${this.onHouseKey}></polygon>`
         : svg`<polygon class="house" points=${d}></polygon>`}
     </svg>`;
@@ -193,9 +193,9 @@ export class OutsideView extends LitElement {
     const style = `left:${x}%;top:${y}%;--node:${COLORS[node]}`;
     const canEnter = node === 'home' && this.config.inside;
     const body = html`<ha-icon icon=${NODE_ICON[node]}></ha-icon><span><b>${main}</b>${sub ? html`<small>${sub}</small>` : nothing}
-      ${canEnter ? html`<small class="hint">${t('enter', this.lang)}</small>` : nothing}</span>`;
+      ${canEnter ? html`<small class="hint">${t('enter', this.locale)}</small>` : nothing}</span>`;
     if (node === 'home' && !canEnter) return html`<div class="marker glass home" style=${style}>${body}</div>`;
-    const label = canEnter ? `${this.label(node)}. ${t('enter_house', this.lang)}` : this.label(node);
+    const label = canEnter ? `${this.label(node)}. ${t('enter_house', this.locale)}` : this.label(node);
     return html`<button class="marker glass ${node}" style=${style} aria-label=${label}
       @click=${(e: Event) => (node === 'home' ? this.enter() : this.details(node, e))}>${body}</button>`;
   }
@@ -204,14 +204,14 @@ export class OutsideView extends LitElement {
     if (!this.config.inside) return nothing;
     const b = boundingBox(this.config.outside.house.outline);
     return html`<button class="marker glass home" style="left:${b.left + b.width / 2}%;top:${b.top + b.height / 2}%;--node:${COLORS.home}"
-      aria-label=${t('enter_house', this.lang)} @click=${this.enter}><ha-icon icon="mdi:home"></ha-icon><span><b>${t('enter', this.lang)}</b></span></button>`;
+      aria-label=${t('enter_house', this.locale)} @click=${this.enter}><ha-icon icon="mdi:home"></ha-icon><span><b>${t('enter', this.locale)}</b></span></button>`;
   }
 
   private entityMarker(entity: string, [x, y]: Point, name?: string): TemplateResult {
     const state = this.hass.states[entity];
     const isCamera = entity.startsWith('camera.');
     const label = name ?? state?.attributes.friendly_name ?? entity;
-    const value = isCamera ? '' : state ? (this.hass.formatEntityState?.(state) ?? state.state) : t('no_data', this.lang);
+    const value = isCamera ? '' : state ? (this.hass.formatEntityState?.(state) ?? state.state) : t('no_data', this.locale);
     const icon = isCamera ? 'mdi:cctv' : (state?.attributes.icon ?? 'mdi:information-outline');
     return html`<button class="marker glass entity" style="left:${x}%;top:${y}%;--node:#c4b5fd" aria-label=${value ? `${label}: ${value}` : label}
       @click=${() => moreInfo(this, entity)}><ha-icon icon=${icon}></ha-icon><span><b>${label}</b>${value ? html`<small>${value}</small>` : nothing}</span></button>`;
@@ -222,7 +222,7 @@ export class OutsideView extends LitElement {
     const nodes = (['solar', 'battery', 'grid', 'home'] as NodeName[]).filter((n) => energy[n]);
     return html`<div class="list" style="top:${this.pictureHeight + 12}px">${nodes.map((n) => {
       const { main, sub } = this.text(n);
-      const body = html`<ha-icon icon=${NODE_ICON[n]}></ha-icon><span><small>${t(n, this.lang)}</small><b>${main}</b>${sub ? html`<small>${sub}</small>` : nothing}</span>`;
+      const body = html`<ha-icon icon=${NODE_ICON[n]}></ha-icon><span><small>${t(n, this.locale)}</small><b>${main}</b>${sub ? html`<small>${sub}</small>` : nothing}</span>`;
       const style = `--node:${COLORS[n]}`;
       return n === 'home'
         ? html`<div class="item glass" style=${style}>${body}</div>`
@@ -235,7 +235,7 @@ export class OutsideView extends LitElement {
     const w = id ? this.hass.states[id] : undefined;
     if (!w || !Number.isFinite(w.attributes.temperature)) return nothing;
     const icon = `mdi:${WEATHER_ICON[w.state] ?? 'weather-cloudy'}`;
-    return html`<div class="weather"><ha-icon icon=${icon}></ha-icon><span>${new Intl.NumberFormat(this.lang).format(w.attributes.temperature)}${w.attributes.temperature_unit ?? '°'}</span>
+    return html`<div class="weather"><ha-icon icon=${icon}></ha-icon><span>${new Intl.NumberFormat(this.locale).format(w.attributes.temperature)}${w.attributes.temperature_unit ?? '°'}</span>
       ${this.hass.formatEntityState ? html`<span>${this.hass.formatEntityState(w)}</span>` : nothing}</div>`;
   }
 
@@ -243,16 +243,16 @@ export class OutsideView extends LitElement {
     const e = this.energy;
     if (!e || (e.production === null && e.consumption === null)) return nothing;
     const part = (key: 'produced' | 'used', r: Reading) =>
-      r === null ? [] : [`${t(key, this.lang)} ${typeof r === 'number' ? formatEnergy(r, this.lang) : t('no_data', this.lang)}`];
-    return html`<div class="summary glass">${t('today', this.lang)}: ${[...part('produced', e.production), ...part('used', e.consumption)].join(' · ')}</div>`;
+      r === null ? [] : [`${t(key, this.locale)} ${typeof r === 'number' ? formatEnergy(r, this.locale) : t('no_data', this.locale)}`];
+    return html`<div class="summary glass">${t('today', this.locale)}: ${[...part('produced', e.production), ...part('used', e.consumption)].join(' · ')}</div>`;
   }
 
   private staleNote() {
     if (!this.energy?.stale || !this.energy.lastUpdate) return nothing;
     const last = new Date(this.energy.lastUpdate);
     const today = last.toDateString() === new Date().toDateString();
-    const time = last.toLocaleTimeString(this.lang, { hour: '2-digit', minute: '2-digit' });
-    return html`<div class="stale-note glass">${t('last_reading', this.lang)}: ${today ? time : `${last.toLocaleDateString(this.lang)} ${time}`}</div>`;
+    const time = last.toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit' });
+    return html`<div class="stale-note glass">${t('last_reading', this.locale)}: ${today ? time : `${last.toLocaleDateString(this.locale)} ${time}`}</div>`;
   }
 
   private details(kind: DetailsKind | NodeName, e: Event): void {
