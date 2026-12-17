@@ -1,0 +1,2350 @@
+// node_modules/@lit/reactive-element/css-tag.js
+var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, n = Symbol(), r = /* @__PURE__ */ new WeakMap(), i = class {
+	constructor(e, t, r) {
+		if (this._$cssResult$ = !0, r !== n) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+		this.cssText = e, this.t = t;
+	}
+	get styleSheet() {
+		let e = this.o, n = this.t;
+		if (t && e === void 0) {
+			let t = n !== void 0 && n.length === 1;
+			t && (e = r.get(n)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), t && r.set(n, e));
+		}
+		return e;
+	}
+	toString() {
+		return this.cssText;
+	}
+}, a = (e) => new i(typeof e == "string" ? e : e + "", void 0, n), o = (e, ...t) => new i(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
+	if (!0 === e._$cssResult$) return e.cssText;
+	if (typeof e == "number") return e;
+	throw Error("Value passed to 'css' function must be a 'css' function result: " + e + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+})(n) + e[r + 1], e[0]), e, n), s = (n, r) => {
+	if (t) n.adoptedStyleSheets = r.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+	else for (let t of r) {
+		let r = document.createElement("style"), i = e.litNonce;
+		i !== void 0 && r.setAttribute("nonce", i), r.textContent = t.cssText, n.appendChild(r);
+	}
+}, c = t ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
+	let t = "";
+	for (let n of e.cssRules) t += n.cssText;
+	return a(t);
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: ee, getPrototypeOf: te } = Object, p = globalThis, ne = p.trustedTypes, re = ne ? ne.emptyScript : "", ie = p.reactiveElementPolyfillSupport, m = (e, t) => e, ae = {
+	toAttribute(e, t) {
+		switch (t) {
+			case Boolean:
+				e = e ? re : null;
+				break;
+			case Object:
+			case Array: e = e == null ? e : JSON.stringify(e);
+		}
+		return e;
+	},
+	fromAttribute(e, t) {
+		let n = e;
+		switch (t) {
+			case Boolean:
+				n = e !== null;
+				break;
+			case Number:
+				n = e === null ? null : Number(e);
+				break;
+			case Object:
+			case Array: try {
+				n = JSON.parse(e);
+			} catch {
+				n = null;
+			}
+		}
+		return n;
+	}
+}, oe = (e, t) => !l(e, t), se = {
+	attribute: !0,
+	type: String,
+	converter: ae,
+	reflect: !1,
+	useDefault: !1,
+	hasChanged: oe
+};
+Symbol.metadata ??= Symbol("metadata"), p.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+var h = class extends HTMLElement {
+	static addInitializer(e) {
+		this._$Ei(), (this.l ??= []).push(e);
+	}
+	static get observedAttributes() {
+		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
+	}
+	static createProperty(e, t = se) {
+		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
+			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
+			r !== void 0 && u(this.prototype, e, r);
+		}
+	}
+	static getPropertyDescriptor(e, t, n) {
+		let { get: r, set: i } = d(this.prototype, e) ?? {
+			get() {
+				return this[t];
+			},
+			set(e) {
+				this[t] = e;
+			}
+		};
+		return {
+			get: r,
+			set(t) {
+				let a = r?.call(this);
+				i?.call(this, t), this.requestUpdate(e, a, n);
+			},
+			configurable: !0,
+			enumerable: !0
+		};
+	}
+	static getPropertyOptions(e) {
+		return this.elementProperties.get(e) ?? se;
+	}
+	static _$Ei() {
+		if (this.hasOwnProperty(m("elementProperties"))) return;
+		let e = te(this);
+		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
+	}
+	static finalize() {
+		if (this.hasOwnProperty(m("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(m("properties"))) {
+			let e = this.properties, t = [...f(e), ...ee(e)];
+			for (let n of t) this.createProperty(n, e[n]);
+		}
+		let e = this[Symbol.metadata];
+		if (e !== null) {
+			let t = litPropertyMetadata.get(e);
+			if (t !== void 0) for (let [e, n] of t) this.elementProperties.set(e, n);
+		}
+		this._$Eh = /* @__PURE__ */ new Map();
+		for (let [e, t] of this.elementProperties) {
+			let n = this._$Eu(e, t);
+			n !== void 0 && this._$Eh.set(n, e);
+		}
+		this.elementStyles = this.finalizeStyles(this.styles);
+	}
+	static finalizeStyles(e) {
+		let t = [];
+		if (Array.isArray(e)) {
+			let n = new Set(e.flat(1 / 0).reverse());
+			for (let e of n) t.unshift(c(e));
+		} else e !== void 0 && t.push(c(e));
+		return t;
+	}
+	static _$Eu(e, t) {
+		let n = t.attribute;
+		return !1 === n ? void 0 : typeof n == "string" ? n : typeof e == "string" ? e.toLowerCase() : void 0;
+	}
+	constructor() {
+		super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
+	}
+	_$Ev() {
+		this._$ES = new Promise((e) => this.enableUpdating = e), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((e) => e(this));
+	}
+	addController(e) {
+		(this._$EO ??= /* @__PURE__ */ new Set()).add(e), this.renderRoot !== void 0 && this.isConnected && e.hostConnected?.();
+	}
+	removeController(e) {
+		this._$EO?.delete(e);
+	}
+	_$E_() {
+		let e = /* @__PURE__ */ new Map(), t = this.constructor.elementProperties;
+		for (let n of t.keys()) this.hasOwnProperty(n) && (e.set(n, this[n]), delete this[n]);
+		e.size > 0 && (this._$Ep = e);
+	}
+	createRenderRoot() {
+		let e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+		return s(e, this.constructor.elementStyles), e;
+	}
+	connectedCallback() {
+		this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((e) => e.hostConnected?.());
+	}
+	enableUpdating(e) {}
+	disconnectedCallback() {
+		this._$EO?.forEach((e) => e.hostDisconnected?.());
+	}
+	attributeChangedCallback(e, t, n) {
+		this._$AK(e, n);
+	}
+	_$ET(e, t) {
+		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
+		if (r !== void 0 && !0 === n.reflect) {
+			let i = (n.converter?.toAttribute === void 0 ? ae : n.converter).toAttribute(t, n.type);
+			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
+		}
+	}
+	_$AK(e, t) {
+		let n = this.constructor, r = n._$Eh.get(e);
+		if (r !== void 0 && this._$Em !== r) {
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ae : e.converter;
+			this._$Em = r;
+			let a = i.fromAttribute(t, e.type);
+			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
+		}
+	}
+	requestUpdate(e, t, n, r = !1, i) {
+		if (e !== void 0) {
+			let a = this.constructor;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? oe)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			this.C(e, t, n);
+		}
+		!1 === this.isUpdatePending && (this._$ES = this._$EP());
+	}
+	C(e, t, { useDefault: n, reflect: r, wrapped: i }, a) {
+		n && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, a ?? t ?? this[e]), !0 !== i || a !== void 0) || (this._$AL.has(e) || (this.hasUpdated || n || (t = void 0), this._$AL.set(e, t)), !0 === r && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
+	}
+	async _$EP() {
+		this.isUpdatePending = !0;
+		try {
+			await this._$ES;
+		} catch (e) {
+			Promise.reject(e);
+		}
+		let e = this.scheduleUpdate();
+		return e != null && await e, !this.isUpdatePending;
+	}
+	scheduleUpdate() {
+		return this.performUpdate();
+	}
+	performUpdate() {
+		if (!this.isUpdatePending) return;
+		if (!this.hasUpdated) {
+			if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
+				for (let [e, t] of this._$Ep) this[e] = t;
+				this._$Ep = void 0;
+			}
+			let e = this.constructor.elementProperties;
+			if (e.size > 0) for (let [t, n] of e) {
+				let { wrapped: e } = n, r = this[t];
+				!0 !== e || this._$AL.has(t) || r === void 0 || this.C(t, void 0, n, r);
+			}
+		}
+		let e = !1, t = this._$AL;
+		try {
+			(e = this.shouldUpdate(t)) ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
+		} catch (t) {
+			throw e = !1, this._$EM(), t;
+		}
+		e && this._$AE(t);
+	}
+	willUpdate(e) {}
+	_$AE(e) {
+		this._$EO?.forEach((e) => e.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+	}
+	_$EM() {
+		this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
+	}
+	get updateComplete() {
+		return this.getUpdateComplete();
+	}
+	getUpdateComplete() {
+		return this._$ES;
+	}
+	shouldUpdate(e) {
+		return !0;
+	}
+	update(e) {
+		this._$Eq &&= this._$Eq.forEach((e) => this._$ET(e, this[e])), this._$EM();
+	}
+	updated(e) {}
+	firstUpdated(e) {}
+};
+h.elementStyles = [], h.shadowRootOptions = { mode: "open" }, h[m("elementProperties")] = /* @__PURE__ */ new Map(), h[m("finalized")] = /* @__PURE__ */ new Map(), ie?.({ ReactiveElement: h }), (p.reactiveElementVersions ??= []).push("2.1.2");
+// node_modules/lit-html/lit-html.js
+var g = globalThis, ce = (e) => e, _ = g.trustedTypes, le = _ ? _.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ue = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, de = "?" + v, et = `<${de}>`, y = document, b = () => y.createComment(""), x = (e) => e === null || typeof e != "object" && typeof e != "function", tt = Array.isArray, nt = (e) => tt(e) || typeof e?.[Symbol.iterator] == "function", rt = "[ 	\n\f\r]", S = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, it = /-->/g, at = />/g, C = RegExp(`>|${rt}(?:([^\\s"'>=/]+)(${rt}*=${rt}*(?:[^ 	
+\r"'\`<>=]|("|')|))|$)`, "g"), ot = /'/g, st = /"/g, ct = /^(?:script|style|textarea|title)$/i, lt = (e) => (t, ...n) => ({
+	_$litType$: e,
+	strings: t,
+	values: n
+}), w = lt(1), T = lt(2), E = Symbol.for("lit-noChange"), D = Symbol.for("lit-nothing"), ut = /* @__PURE__ */ new WeakMap(), O = y.createTreeWalker(y, 129);
+function dt(e, t) {
+	if (!tt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return le === void 0 ? t : le.createHTML(t);
+}
+var en = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = S;
+	for (let t = 0; t < n; t++) {
+		let n = e[t], s, c, l = -1, u = 0;
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === S ? c[1] === "!--" ? o = it : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = C) : (ct.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = C) : o = at : o === C ? c[0] === ">" ? (o = i ?? S, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? C : c[3] === "\"" ? st : ot) : o === st || o === ot ? o = C : o === it || o === at ? o = S : (o = C, i = void 0);
+		let d = o === C && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === S ? n + et : l >= 0 ? (r.push(s), n.slice(0, l) + ue + n.slice(l) + v + d) : n + v + (l === -2 ? t : d);
+	}
+	return [dt(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, k = class e {
+	constructor({ strings: t, _$litType$: n }, r) {
+		let i;
+		this.parts = [];
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = en(t, n);
+		if (this.el = e.createElement(l, r), O.currentNode = this.el.content, n === 2 || n === 3) {
+			let e = this.el.content.firstChild;
+			e.replaceWith(...e.childNodes);
+		}
+		for (; (i = O.nextNode()) !== null && c.length < s;) {
+			if (i.nodeType === 1) {
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ue)) {
+					let t = u[o++], n = i.getAttribute(e).split(v), r = /([.?@])?(.*)/.exec(t);
+					c.push({
+						type: 1,
+						index: a,
+						name: r[2],
+						strings: n,
+						ctor: r[1] === "." ? nn : r[1] === "?" ? rn : r[1] === "@" ? an : M
+					}), i.removeAttribute(e);
+				} else e.startsWith(v) && (c.push({
+					type: 6,
+					index: a
+				}), i.removeAttribute(e));
+				if (ct.test(i.tagName)) {
+					let e = i.textContent.split(v), t = e.length - 1;
+					if (t > 0) {
+						i.textContent = _ ? _.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], b()), O.nextNode(), c.push({
+							type: 2,
+							index: ++a
+						});
+						i.append(e[t], b());
+					}
+				}
+			} else if (i.nodeType === 8) {
+				if (i.data === de) c.push({
+					type: 2,
+					index: a
+				});
+				else {
+					let e = -1;
+					for (; (e = i.data.indexOf(v, e + 1)) !== -1;) c.push({
+						type: 7,
+						index: a
+					}), e += v.length - 1;
+				}
+			}
+			a++;
+		}
+	}
+	static createElement(e, t) {
+		let n = y.createElement("template");
+		return n.innerHTML = e, n;
+	}
+};
+function A(e, t, n = e, r) {
+	if (t === E) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = x(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = A(e, i._$AS(e, t.values), i, r)), t;
+}
+var tn = class {
+	constructor(e, t) {
+		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
+	}
+	get parentNode() {
+		return this._$AM.parentNode;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	u(e) {
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? y).importNode(t, !0);
+		O.currentNode = r;
+		let i = O.nextNode(), a = 0, o = 0, s = n[0];
+		for (; s !== void 0;) {
+			if (a === s.index) {
+				let t;
+				s.type === 2 ? t = new j(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new on(i, this, e)), this._$AV.push(t), s = n[++o];
+			}
+			a !== s?.index && (i = O.nextNode(), a++);
+		}
+		return O.currentNode = y, r;
+	}
+	p(e) {
+		let t = 0;
+		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
+	}
+}, j = class e {
+	get _$AU() {
+		return this._$AM?._$AU ?? this._$Cv;
+	}
+	constructor(e, t, n, r) {
+		this.type = 2, this._$AH = D, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+	}
+	get parentNode() {
+		let e = this._$AA.parentNode, t = this._$AM;
+		return t !== void 0 && e?.nodeType === 11 && (e = t.parentNode), e;
+	}
+	get startNode() {
+		return this._$AA;
+	}
+	get endNode() {
+		return this._$AB;
+	}
+	_$AI(e, t = this) {
+		e = A(this, e, t), x(e) ? e === D || e == null || e === "" ? (this._$AH !== D && this._$AR(), this._$AH = D) : e !== this._$AH && e !== E && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? nt(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+	}
+	O(e) {
+		return this._$AA.parentNode.insertBefore(e, this._$AB);
+	}
+	T(e) {
+		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
+	}
+	_(e) {
+		this._$AH !== D && x(this._$AH) ? this._$AA.nextSibling.data = e : this.T(y.createTextNode(e)), this._$AH = e;
+	}
+	$(e) {
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = k.createElement(dt(n.h, n.h[0]), this.options)), n);
+		if (this._$AH?._$AD === r) this._$AH.p(t);
+		else {
+			let e = new tn(r, this), n = e.u(this.options);
+			e.p(t), this.T(n), this._$AH = e;
+		}
+	}
+	_$AC(e) {
+		let t = ut.get(e.strings);
+		return t === void 0 && ut.set(e.strings, t = new k(e)), t;
+	}
+	k(t) {
+		tt(this._$AH) || (this._$AH = [], this._$AR());
+		let n = this._$AH, r, i = 0;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(b()), this.O(b()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
+	}
+	_$AR(e = this._$AA.nextSibling, t) {
+		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
+			let t = ce(e).nextSibling;
+			ce(e).remove(), e = t;
+		}
+	}
+	setConnected(e) {
+		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
+	}
+}, M = class {
+	get tagName() {
+		return this.element.tagName;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	constructor(e, t, n, r, i) {
+		this.type = 1, this._$AH = D, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = D;
+	}
+	_$AI(e, t = this, n, r) {
+		let i = this.strings, a = !1;
+		if (i === void 0) e = A(this, e, t, 0), (a = !x(e) || e !== this._$AH && e !== E) && (this._$AH = e);
+		else {
+			let r = e, o, s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = A(this, r[n + o], t, o)) === E && (s = this._$AH[o]), a ||= !x(s) || s !== this._$AH[o], s === D ? e = D : e !== D && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+		}
+		a && !r && this.j(e);
+	}
+	j(e) {
+		e === D ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+	}
+}, nn = class extends M {
+	constructor() {
+		super(...arguments), this.type = 3;
+	}
+	j(e) {
+		this.element[this.name] = e === D ? void 0 : e;
+	}
+}, rn = class extends M {
+	constructor() {
+		super(...arguments), this.type = 4;
+	}
+	j(e) {
+		this.element.toggleAttribute(this.name, !!e && e !== D);
+	}
+}, an = class extends M {
+	constructor(e, t, n, r, i) {
+		super(e, t, n, r, i), this.type = 5;
+	}
+	_$AI(e, t = this) {
+		if ((e = A(this, e, t, 0) ?? D) === E) return;
+		let n = this._$AH, r = e === D && n !== D || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== D && (n === D || r);
+		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
+	}
+	handleEvent(e) {
+		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
+	}
+}, on = class {
+	constructor(e, t, n) {
+		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	_$AI(e) {
+		A(this, e);
+	}
+};
+(0, g.litHtmlPolyfillSupport)?.(k, j), (g.litHtmlVersions ??= []).push("3.3.3");
+var sn = (e, t, n) => {
+	let r = n?.renderBefore ?? t, i = r._$litPart$;
+	if (i === void 0) {
+		let e = n?.renderBefore ?? null;
+		r._$litPart$ = i = new j(t.insertBefore(b(), e), e, void 0, n ?? {});
+	}
+	return i._$AI(e), i;
+}, N = globalThis, P = class extends h {
+	constructor() {
+		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
+	}
+	createRenderRoot() {
+		let e = super.createRenderRoot();
+		return this.renderOptions.renderBefore ??= e.firstChild, e;
+	}
+	update(e) {
+		let t = this.render();
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = sn(t, this.renderRoot, this.renderOptions);
+	}
+	connectedCallback() {
+		super.connectedCallback(), this._$Do?.setConnected(!0);
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this._$Do?.setConnected(!1);
+	}
+	render() {
+		return E;
+	}
+};
+P._$litElement$ = !0, P.finalized = !0, N.litElementHydrateSupport?.({ LitElement: P }), (0, N.litElementPolyfillSupport)?.({ LitElement: P }), (N.litElementVersions ??= []).push("4.2.2");
+// src/actions.ts
+var cn = 5e3, ln = 4e3;
+function un(e) {
+	return !!e && e.state !== "unavailable";
+}
+var dn = class {
+	constructor(e, t) {
+		this.getHass = e, this.onChange = t, this.requests = /* @__PURE__ */ new Map();
+	}
+	pending(e, t) {
+		let n = this.requests.get(`${e}|${t}`);
+		return n && {
+			value: n.value,
+			error: n.error
+		};
+	}
+	async run(e, t, n, r, i) {
+		await this.send([e], t, n, r, i, e);
+	}
+	async toggleLights(e) {
+		let t = this.getHass(), n = e.filter((e) => un(t.states[e]));
+		if (!n.length) return;
+		let r = n.some((e) => t.states[e].state === "on") ? "off" : "on";
+		await this.send(n, "state", r, {
+			domain: "light",
+			service: `turn_${r}`
+		}, (e) => e.state === r, n);
+	}
+	hassChanged() {
+		let { states: e } = this.getHass();
+		for (let [t, n] of this.requests) {
+			let r = e[t.split("|")[0]];
+			!n.error && r && n.confirmed(r) && this.forget(t);
+		}
+	}
+	dispose() {
+		for (let e of [...this.requests.keys()]) this.forget(e);
+	}
+	async send(e, t, n, r, i, a) {
+		let o = this.getHass();
+		if (!e.every((e) => un(o.states[e]))) return;
+		let s = e.map((e) => {
+			let r = `${e}|${t}`;
+			this.forget(r);
+			let a = {
+				value: n,
+				error: !1,
+				confirmed: i ?? (() => !0),
+				timer: void 0
+			};
+			return a.timer = setTimeout(() => this.fail(r, a), cn), this.requests.set(r, a), {
+				id: r,
+				request: a
+			};
+		});
+		this.onChange();
+		try {
+			if (await o.callService(r.domain, r.service, r.data ?? {}, { entity_id: a }), !i) for (let { id: e, request: t } of s) this.requests.get(e) === t && this.forget(e);
+		} catch {
+			for (let { id: e, request: t } of s) this.fail(e, t);
+		}
+	}
+	fail(e, t) {
+		this.requests.get(e) === t && (clearTimeout(t.timer), t.value = void 0, t.error = !0, t.timer = setTimeout(() => {
+			this.forget(e), this.onChange();
+		}, ln), this.onChange());
+	}
+	forget(e) {
+		clearTimeout(this.requests.get(e)?.timer), this.requests.delete(e);
+	}
+}, er = ["outside", "inside"];
+function F(e, t) {
+	throw Error(`house-dive-card: ${e}: ${t}`);
+}
+function I(e, t) {
+	return e && typeof e == "object" && !Array.isArray(e) ? e : F(t, "a section is required");
+}
+function L(e, t) {
+	return typeof e == "string" && e ? e : F(t, "text is required");
+}
+function R(e, t) {
+	return e == null ? void 0 : L(e, t);
+}
+function z(e, t) {
+	return e == null ? [] : Array.isArray(e) ? e : F(t, "a list is required");
+}
+function B(e, t, n, r) {
+	return e == null ? n : t.includes(e) ? e : F(r, `use one of ${t.join(", ")}`);
+}
+function tr(e, t) {
+	return typeof e == "number" && Number.isFinite(e) ? e : F(t, "a number is required");
+}
+function V(e, t) {
+	return Array.isArray(e) && e.length === 2 || F(t, "two numbers [x, y] in percent are required"), [tr(e[0], t), tr(e[1], t)];
+}
+function nr(e, t) {
+	return (!Array.isArray(e) || e.length < 3) && F(t, "at least 3 points are required"), e.map((e, n) => V(e, `${t}[${n}]`));
+}
+function rr(e, t) {
+	return Array.isArray(e) && e.length === 2 || F(t, "exactly 2 points are required"), [V(e[0], `${t}[0]`), V(e[1], `${t}[1]`)];
+}
+function ir(e, t) {
+	let n = I(e, t), r = (e) => {
+		let r = I(n[e], `${t}.${e}`);
+		return {
+			power: L(r.power, `${t}.${e}.power`),
+			position: V(r.position, `${t}.${e}.position`)
+		};
+	}, i = {
+		home: r("home"),
+		stale_minutes: n.stale_minutes === void 0 ? 15 : tr(n.stale_minutes, `${t}.stale_minutes`),
+		details_path: R(n.details_path, `${t}.details_path`)
+	};
+	if (n.solar && (i.solar = r("solar")), n.grid && (i.grid = {
+		...r("grid"),
+		positive: B(n.grid.positive, ["import", "export"], "import", `${t}.grid.positive`)
+	}), n.battery && (i.battery = {
+		...r("battery"),
+		level: R(n.battery.level, `${t}.battery.level`),
+		positive: B(n.battery.positive, ["charge", "discharge"], "charge", `${t}.battery.positive`)
+	}), n.today) {
+		let e = I(n.today, `${t}.today`);
+		i.today = {
+			production: R(e.production, `${t}.today.production`),
+			consumption: R(e.consumption, `${t}.today.consumption`)
+		};
+	}
+	return i;
+}
+function ar(e, t) {
+	let n = new Set(er);
+	return z(e, t).map((e, r) => {
+		let i = `${t}[${r}]`, a = I(e, i), o = L(a.id, `${i}.id`);
+		n.has(o) && F(`${i}.id`, `"${o}" is already used or reserved`), n.add(o);
+		let s = nr(a.outline, `${i}.outline`), c = (e) => s.reduce((t, n) => t + n[e], 0) / s.length;
+		return {
+			id: o,
+			name: L(a.name, `${i}.name`),
+			area: R(a.area, `${i}.area`),
+			icon: R(a.icon, `${i}.icon`),
+			outline: s,
+			label: a.label ? V(a.label, `${i}.label`) : [c(0), c(1)],
+			add: z(a.add, `${i}.add`).map((e, t) => L(e, `${i}.add[${t}]`)),
+			hide: z(a.hide, `${i}.hide`).map((e, t) => L(e, `${i}.hide[${t}]`))
+		};
+	});
+}
+function or(e) {
+	let t = I(e, "config"), n = I(t.outside, "outside"), r = t.transition ? I(t.transition, "transition") : {}, i = r.anchors ? {
+		outside: rr(r.anchors.outside, "transition.anchors.outside"),
+		inside: rr(r.anchors.inside, "transition.anchors.inside")
+	} : void 0, a = B(r.type, ["zoom", "fade"], i ? "zoom" : "fade", "transition.type");
+	a === "zoom" && !i && F("transition.anchors", "zoom needs two matching points on each picture");
+	let o = {
+		type: L(t.type, "type"),
+		title: R(t.title, "title") ?? "",
+		start: B(t.start, ["last", "outside"], "last", "start"),
+		outside: {
+			image: L(n.image, "outside.image"),
+			image_day: R(n.image_day, "outside.image_day") ?? null,
+			house: { outline: nr(I(n.house, "outside.house").outline, "outside.house.outline") },
+			weather: R(n.weather, "outside.weather"),
+			energy: n.energy ? ir(n.energy, "outside.energy") : void 0,
+			markers: z(n.markers, "outside.markers").map((e, t) => {
+				let n = `outside.markers[${t}]`;
+				return {
+					entity: L(I(e, n).entity, `${n}.entity`),
+					position: V(e.position, `${n}.position`),
+					name: R(e.name, `${n}.name`)
+				};
+			})
+		},
+		transition: {
+			type: a,
+			anchors: i
+		}
+	};
+	if (t.inside) {
+		let e = I(t.inside, "inside");
+		o.inside = {
+			image: L(e.image, "inside.image"),
+			heat_range: e.heat_range ? V(e.heat_range, "inside.heat_range") : [16, 26],
+			rooms: ar(e.rooms, "inside.rooms")
+		};
+	}
+	return o;
+}
+// src/i18n.ts
+var sr = {
+	en: {
+		solar: "Solar",
+		battery: "Battery",
+		grid: "Grid",
+		home: "Home",
+		no_data: "no data",
+		no_history: "no history",
+		enter: "Enter",
+		enter_house: "Enter the house",
+		back: "Back",
+		close: "Close",
+		today: "Today",
+		produced: "produced",
+		used: "used",
+		last_reading: "Last reading",
+		charging: "charging",
+		discharging: "discharging",
+		idle: "idle",
+		importing: "importing",
+		exporting: "exporting",
+		more: "Full dashboard",
+		last_24h: "Last 24 hours",
+		picture_error: "The picture could not be loaded.",
+		heat_map: "Temperature",
+		lights_toggle: "Switch the lights",
+		on: "on",
+		off: "off",
+		heating: "heating",
+		lights: "Lights",
+		all_off: "All off",
+		empty_room: "Nothing here yet. Assign devices to this room's area in Home Assistant, or list them under \"add\".",
+		unavailable: "unavailable",
+		failed: "Didn't work",
+		climate: "Heating",
+		media: "TV and speakers",
+		covers: "Blinds",
+		cameras: "Cameras",
+		sensors: "Conditions",
+		others: "Other",
+		temperature: "Temperature",
+		humidity: "Humidity",
+		target: "Target",
+		warmer: "Warmer",
+		cooler: "Cooler",
+		mode_off: "Off",
+		mode_auto: "Auto",
+		mode_heat: "Heat",
+		brightness: "Brightness",
+		play: "Play",
+		pause: "Pause",
+		power: "Power",
+		volume: "Volume",
+		volume_up: "Louder",
+		volume_down: "Quieter",
+		open: "Open",
+		stop: "Stop",
+		close_cover: "Close",
+		rooms: "Rooms",
+		previous_room: "Previous room",
+		next_room: "Next room"
+	},
+	pl: {
+		solar: "Panele",
+		battery: "Bateria",
+		grid: "Sieć",
+		home: "Dom",
+		no_data: "brak danych",
+		no_history: "brak historii",
+		enter: "Wejdź",
+		enter_house: "Wejdź do domu",
+		back: "Wstecz",
+		close: "Zamknij",
+		today: "Dziś",
+		produced: "produkcja",
+		used: "zużycie",
+		last_reading: "Ostatni odczyt",
+		charging: "ładowanie",
+		discharging: "rozładowywanie",
+		idle: "bezczynna",
+		importing: "pobór",
+		exporting: "oddawanie",
+		more: "Pełny dashboard",
+		last_24h: "Ostatnie 24 godziny",
+		picture_error: "Nie udało się wczytać obrazka.",
+		heat_map: "Temperatura",
+		lights_toggle: "Przełącz światła",
+		on: "wł.",
+		off: "wył.",
+		heating: "grzeje",
+		lights: "Światła",
+		all_off: "Wyłącz wszystkie",
+		empty_room: "Na razie pusto. Przypisz urządzenia do obszaru tego pokoju w Home Assistant albo wpisz je w „add”.",
+		unavailable: "niedostępne",
+		failed: "Nie udało się",
+		climate: "Ogrzewanie",
+		media: "TV i głośniki",
+		covers: "Rolety",
+		cameras: "Kamery",
+		sensors: "Warunki",
+		others: "Pozostałe",
+		temperature: "Temperatura",
+		humidity: "Wilgotność",
+		target: "Cel",
+		warmer: "Cieplej",
+		cooler: "Chłodniej",
+		mode_off: "Wył.",
+		mode_auto: "Auto",
+		mode_heat: "Grzanie",
+		brightness: "Jasność",
+		play: "Odtwórz",
+		pause: "Pauza",
+		power: "Zasilanie",
+		volume: "Głośność",
+		volume_up: "Głośniej",
+		volume_down: "Ciszej",
+		open: "Otwórz",
+		stop: "Zatrzymaj",
+		close_cover: "Zamknij",
+		rooms: "Pokoje",
+		previous_room: "Poprzedni pokój",
+		next_room: "Następny pokój"
+	}
+};
+function H(e, t) {
+	return (t.toLowerCase().startsWith("pl") ? sr.pl : sr.en)[e];
+}
+// src/layout.ts
+var cr = 1.16;
+function lr(e) {
+	let t = e.map((e) => e[0]), n = e.map((e) => e[1]), r = Math.min(...t), i = Math.min(...n);
+	return {
+		left: r,
+		top: i,
+		width: Math.max(...t) - r,
+		height: Math.max(...n) - i
+	};
+}
+function U(e, t, n) {
+	if (!n) {
+		let n = Math.min(e.width, e.height * t), r = n / t;
+		return {
+			left: (e.width - n) / 2,
+			top: (e.height - r) / 2,
+			width: n,
+			height: r
+		};
+	}
+	let r = e.width / (n.width / 100 * cr), i = e.height / (n.height / 100), a = Math.min(r, i * t), o = a / t;
+	return {
+		left: e.width / 2 - (n.left + n.width / 2) / 100 * a,
+		top: e.height / 2 - (n.top + n.height / 2) / 100 * o,
+		width: a,
+		height: o
+	};
+}
+var ur = (e) => `translate(${e.x}px, ${e.y}px) scale(${e.scale})`, dr = 1.1;
+function ei(e, t, n) {
+	let r = lr(e), i = {
+		left: r.left / 100 * t.width,
+		top: r.top / 100 * t.height,
+		width: r.width / 100 * t.width,
+		height: r.height / 100 * t.height
+	}, a = Math.min(n.width / (i.width * dr), n.height / (i.height * dr)), o = Math.min(5, Math.max(1, a));
+	return {
+		scale: o,
+		x: n.width / 2 - t.left - (i.left + i.width / 2) * o,
+		y: n.height / 2 - t.top - (i.top + i.height / 2) * o
+	};
+}
+function ti(e, t, n, r) {
+	let i = (e, t) => [t.left + e[0] / 100 * t.width, t.top + e[1] / 100 * t.height], [a, o] = e.map((e) => i(e, n)), [s, c] = t.map((e) => i(e, r)), l = Math.hypot(c[0] - s[0], c[1] - s[1]) / (Math.hypot(o[0] - a[0], o[1] - a[1]) || 1);
+	return {
+		scale: l,
+		x: (s[0] + c[0]) / 2 - (a[0] + o[0]) / 2 * l,
+		y: (s[1] + c[1]) / 2 - (a[1] + o[1]) / 2 * l
+	};
+}
+var ni = (e) => ({
+	scale: 1 / e.scale,
+	x: -e.x / e.scale,
+	y: -e.y / e.scale
+}), ri = (e) => e.width < 700 && e.height > e.width, ii = (e) => Math.max(e.width * .38, 360), ai = {
+	light: "lights",
+	switch: "switches",
+	climate: "climate",
+	media_player: "media",
+	cover: "covers",
+	camera: "cameras"
+}, oi = [
+	"sensor",
+	"binary_sensor",
+	"vacuum",
+	"fan",
+	"lock",
+	"humidifier",
+	"valve",
+	"lawn_mower",
+	"water_heater",
+	"siren"
+];
+function si(e, t) {
+	return t ? Object.values(e.entities).filter((n) => (n.area_id ?? (n.device_id ? e.devices[n.device_id]?.area_id : null)) === t && !n.hidden && !n.entity_category).map((e) => e.entity_id) : [];
+}
+function ci(e, t) {
+	let { weather: n, energy: r, markers: i } = t.outside, a = [
+		"sun.sun",
+		n,
+		r?.solar?.power,
+		r?.home.power,
+		r?.grid?.power,
+		r?.battery?.power,
+		r?.battery?.level,
+		r?.today?.production,
+		r?.today?.consumption,
+		...i.map((e) => e.entity),
+		...(t.inside?.rooms ?? []).flatMap((t) => [...t.add, ...si(e, t.area)])
+	];
+	return new Set(a.filter((e) => !!e));
+}
+function li(e, t) {
+	let n = {
+		lights: [],
+		switches: [],
+		climate: [],
+		media: [],
+		covers: [],
+		cameras: [],
+		temperature: null,
+		humidity: null,
+		others: []
+	}, r = [.../* @__PURE__ */ new Set([...t.add, ...si(e, t.area)])].filter((e) => !t.hide.includes(e)), i = /* @__PURE__ */ new Set(), a = (t) => e.entities[t]?.device_id ?? null, o = [];
+	for (let t of r) {
+		let r = t.split(".")[0], s = e.states[t]?.attributes.device_class;
+		if (ai[r]) n[ai[r]].push(t);
+		else if (r === "sensor" && s === "temperature") n.temperature ??= t;
+		else if (r === "sensor" && s === "humidity") n.humidity ??= t;
+		else {
+			o.push(t);
+			continue;
+		}
+		let c = a(t);
+		c && i.add(c);
+	}
+	for (let r of o) {
+		let o = t.add.includes(r), s = a(r);
+		if (!o && (!oi.includes(r.split(".")[0]) || !s || i.has(s))) continue;
+		let c = s ? e.devices[s] : void 0, l = e.states[r]?.attributes.friendly_name;
+		n.others.push({
+			name: (o ? l : void 0) ?? c?.name_by_user ?? c?.name ?? l ?? r,
+			entity: r
+		}), s && i.add(s);
+	}
+	return n.temperature ??= n.climate[0] ?? null, n;
+}
+function ui(e, t) {
+	let n = (t) => {
+		let n = t ? e.states[t] : void 0;
+		if (!n) return null;
+		let r = t.startsWith("climate.") ? n.attributes.current_temperature : n.state, i = r == null || r === "" ? NaN : Number(r);
+		return Number.isFinite(i) ? i : null;
+	};
+	return {
+		lightsOn: t.lights.filter((t) => e.states[t]?.state === "on").length,
+		lightsTotal: t.lights.length,
+		temperature: n(t.temperature),
+		humidity: n(t.humidity),
+		heating: t.climate.some((t) => e.states[t]?.attributes.hvac_action === "heating")
+	};
+}
+function di(e, [t, n]) {
+	let r = Math.min(1, Math.max(0, (e - t) / (n - t || 1)));
+	return `hsl(${Math.round(220 - 210 * r)} 85% 52%)`;
+}
+// src/styles.ts
+var W = {
+	solar: "#ffc94a",
+	battery: "#4ade80",
+	grid: "#60a5fa",
+	home: "#f4f7ff"
+}, G = o`
+  * { box-sizing: border-box; }
+  :host { color: #eaf1ff; font-family: var(--primary-font-family, system-ui, sans-serif); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .glass {
+    background: rgba(9, 18, 40, 0.66); border: 1px solid rgba(124, 170, 255, 0.24); border-radius: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  button.glass:hover { border-color: rgba(124, 170, 255, 0.6); }
+  :focus-visible { outline: 2px solid #8fc0ff; outline-offset: 2px; }
+  ha-icon { --mdc-icon-size: 20px; display: inline-flex; }
+`, ea = "house-dive:heat", ta = class extends P {
+	static {
+		this.properties = {
+			config: { attribute: !1 },
+			hass: { attribute: !1 },
+			actions: { attribute: !1 },
+			room: { attribute: !1 },
+			tick: { type: Number },
+			size: { state: !0 },
+			aspect: { state: !0 },
+			broken: { state: !0 },
+			heat: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; position: absolute; inset: 0; overflow: hidden; }
+    .stage { position: absolute; transform-origin: 0 0; transition: transform var(--hdc-room-zoom, 0.6s) cubic-bezier(0.4, 0, 0.2, 1); }
+    .picture { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none;
+      mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent);
+      mask-composite: intersect; -webkit-mask-composite: source-in; }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    polygon { transition: fill-opacity 0.4s; pointer-events: none; }
+    .dim { fill: #030814; fill-opacity: 0.45; }
+    .away { fill: #030814; fill-opacity: 0.6; }
+    .glow { fill: #ffb45a; fill-opacity: 0.2; mix-blend-mode: screen; }
+    .heat { fill-opacity: 0.42; }
+    .room { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; outline: none; transition: stroke 0.2s; }
+    .room:hover, .room:focus-visible { stroke: #8fc0ff; }
+    .label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: stretch; white-space: nowrap; }
+    .open { text-align: left; padding: 6px 11px; min-height: 44px; font-size: 14px; font-weight: 500; }
+    .open small { display: block; font-size: 13px; opacity: 0.85; font-weight: 400; }
+    .flame { color: #ff9a4d; --mdc-icon-size: 16px; vertical-align: -3px; }
+    .bulb { width: 44px; min-height: 44px; display: grid; place-items: center; border-left: 1px solid rgba(124, 170, 255, 0.2); color: #9fb2d6; }
+    .bulb[aria-pressed='true'] { color: #ffc94a; filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.8)); }
+    .tools { position: absolute; right: 24px; bottom: 20px; display: flex; gap: 12px; align-items: center; z-index: 1; }
+    .heat-switch { display: flex; gap: 8px; align-items: center; padding: 0 16px; min-height: 44px; font-size: 14px; }
+    .heat-switch[aria-pressed='true'] { border-color: #ff9a4d; }
+    .scale { padding: 9px 14px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+    .scale i { width: 110px; height: 8px; border-radius: 4px; }
+    .list { position: absolute; left: 16px; right: 16px; bottom: 76px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+    .list .item { display: flex; min-width: 0; }
+    .list .open { flex: 1; min-width: 0; min-height: 56px; overflow: hidden; text-overflow: ellipsis; }
+    .narrow .label .open { padding: 2px 7px; font-size: 12px; min-height: 26px; }
+    .narrow .tools { right: 16px; bottom: 16px; }
+    @media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+  `];
+	}
+	constructor() {
+		super(), this.room = null, this.size = {
+			width: 1400,
+			height: 800
+		}, this.aspect = 4 / 3, this.broken = !1, this.heat = !1;
+		try {
+			this.heat = localStorage.getItem(ea) === "on";
+		} catch {}
+	}
+	connectedCallback() {
+		super.connectedCallback(), typeof ResizeObserver < "u" && (this.observer = new ResizeObserver(() => this.resized(this.clientWidth, this.clientHeight)), this.observer.observe(this));
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.observer?.disconnect();
+	}
+	resized(e, t) {
+		e && t && (e !== this.size.width || t !== this.size.height) && (this.size = {
+			width: e,
+			height: t
+		});
+	}
+	get narrow() {
+		return ri(this.size);
+	}
+	get planHeight() {
+		return this.narrow ? Math.min(this.size.width / this.aspect + 72, this.size.height * .55) : this.size.height;
+	}
+	get pictureBox() {
+		if (this.narrow) {
+			let e = U({
+				width: this.size.width,
+				height: this.planHeight - 64
+			}, this.aspect);
+			return {
+				...e,
+				top: e.top + 64
+			};
+		}
+		let e = U({
+			width: this.size.width,
+			height: this.size.height - 48
+		}, this.aspect);
+		return {
+			...e,
+			top: e.top + 24
+		};
+	}
+	get roomArea() {
+		return this.narrow ? {
+			width: this.size.width,
+			height: this.size.height * .4
+		} : {
+			width: this.size.width - ii(this.size),
+			height: this.size.height
+		};
+	}
+	render() {
+		let e = this.config.inside;
+		if (!e) return D;
+		let t = this.pictureBox, n = e.rooms.map((e) => {
+			let t = li(this.hass, e);
+			return {
+				room: e,
+				devices: t,
+				summary: ui(this.hass, t)
+			};
+		}), r = e.rooms.find((e) => e.id === this.room), i = r ? `transform:${ur(ei(r.outline, t, this.roomArea))}` : "";
+		return w`<div class=${this.narrow ? "narrow" : ""}>
+      <div class="stage" style="left:${t.left}px;top:${t.top}px;width:${t.width}px;height:${t.height}px;${i}">
+        ${this.broken ? D : w`<img class="picture" alt="" draggable="false" src=${e.image} @load=${this.onLoad} @error=${() => {
+			this.broken = !0;
+		}}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">${n.map((e) => this.shapes(e))}</svg>
+          ${r ? D : n.map((e) => this.label(e))}`}
+      </div>
+      ${!r && (this.broken || this.narrow) ? this.list(n) : D}
+      ${r ? D : this.tools()}
+    </div>`;
+	}
+	onLoad(e) {
+		let t = e.target;
+		t.naturalWidth && t.naturalHeight && (this.aspect = t.naturalWidth / t.naturalHeight);
+	}
+	shapes({ room: e, summary: t }) {
+		let n = e.outline.map((e) => e.join(",")).join(" "), { id: r } = e, i = t.lightsOn > 0, a = this.heat && !this.room && t.temperature !== null ? di(t.temperature, this.config.inside.heat_range) : null;
+		return T`
+      ${this.room !== null && this.room !== r ? T`<polygon class="away" data-room=${r} points=${n}></polygon>` : i ? T`<polygon class="glow" data-room=${r} points=${n}></polygon>` : T`<polygon class="dim" data-room=${r} points=${n}></polygon>`}
+      ${a ? T`<polygon class="heat" data-room=${r} points=${n} style="fill:${a}"></polygon>` : D}
+      <polygon class="room" data-room=${r} points=${n} role="button" tabindex=${this.room ? -1 : 0} aria-label=${e.name}
+        @click=${() => this.open(r)} @keydown=${(e) => this.onKey(e, r)}></polygon>`;
+	}
+	values(e, t) {
+		let n = (e, t) => new Intl.NumberFormat(this.hass.language, { maximumFractionDigits: t }).format(e), r = [];
+		return e.temperature !== null && r.push(`${n(e.temperature, 1)}°`), e.humidity !== null && !t && r.push(`${n(e.humidity, 0)}%`), r.join("  ");
+	}
+	flame(e) {
+		return e.heating ? w`<ha-icon class="flame" icon="mdi:fire" title=${H("heating", this.hass.language)}></ha-icon>` : D;
+	}
+	bulb({ room: e, devices: t, summary: n }) {
+		if (!n.lightsTotal) return D;
+		let r = this.actions.pending(t.lights[0], "state");
+		return w`<button class="bulb" aria-pressed=${(r && !r.error ? r.value === "on" : n.lightsOn > 0) ? "true" : "false"} aria-label="${e.name}: ${H("lights_toggle", this.hass.language)}"
+      @click=${(e) => {
+			e.stopPropagation(), this.actions.toggleLights(t.lights);
+		}}><ha-icon icon="mdi:lightbulb"></ha-icon></button>`;
+	}
+	label(e) {
+		let { room: t, summary: n } = e, r = this.values(n, this.narrow);
+		return this.narrow && !r ? D : w`<div class="label glass" data-room=${t.id} style="left:${t.label[0]}%;top:${t.label[1]}%">
+      <button class="open" aria-label=${[t.name, r].filter(Boolean).join(": ")} @click=${() => this.open(t.id)}>
+        ${this.narrow ? r : w`${t.name}${this.flame(n)}${r ? w`<small>${r}</small>` : D}`}</button>
+      ${this.narrow ? D : this.bulb(e)}</div>`;
+	}
+	list(e) {
+		return w`<div class="list" style="top:${this.broken ? 76 : this.planHeight + 12}px">${e.map((e) => w`
+      <div class="item glass"><button class="open" @click=${() => this.open(e.room.id)}>${e.room.name}${this.flame(e.summary)}
+        <small>${this.values(e.summary, !1) || "–"}</small></button>${this.bulb(e)}</div>`)}</div>`;
+	}
+	tools() {
+		let [e, t] = this.config.inside.heat_range, n = [
+			0,
+			.25,
+			.5,
+			.75,
+			1
+		].map((n) => di(e + (t - e) * n, [e, t])).join(",");
+		return w`<div class="tools">
+      ${this.heat ? w`<div class="scale glass">${e}°<i style="background:linear-gradient(to right,${n})"></i>${t}°</div>` : D}
+      <button class="heat-switch glass" aria-pressed=${this.heat ? "true" : "false"} @click=${this.toggleHeat}><ha-icon icon="mdi:thermometer"></ha-icon>${H("heat_map", this.hass.language)}</button>
+    </div>`;
+	}
+	toggleHeat() {
+		this.heat = !this.heat;
+		try {
+			localStorage.setItem(ea, this.heat ? "on" : "off");
+		} catch {}
+	}
+	open(e) {
+		this.dispatchEvent(new CustomEvent("hdc-room", {
+			detail: e,
+			bubbles: !0,
+			composed: !0
+		}));
+	}
+	onKey(e, t) {
+		(e.key === "Enter" || e.key === " ") && (e.preventDefault(), this.open(t));
+	}
+};
+customElements.define("hdc-inside", ta);
+// src/history.ts
+var na = 864e5;
+async function ra(e, t, n) {
+	return ((await e.callWS({
+		type: "history/history_during_period",
+		start_time: (/* @__PURE__ */ new Date(n - na)).toISOString(),
+		entity_ids: [t],
+		minimal_response: !0,
+		no_attributes: !0,
+		significant_changes_only: !1
+	}))[t] ?? []).map((e) => [(e.lu ?? e.lc ?? NaN) * 1e3, e.s === "" ? NaN : Number(e.s)]).filter(([e, t]) => Number.isFinite(e) && Number.isFinite(t));
+}
+function ia(e, t, n) {
+	if (e.length < 2) return "";
+	let r = e[0][0], i = e[e.length - 1][0] - r || 1, a = /* @__PURE__ */ new Map();
+	for (let [n, o] of e) {
+		let e = Math.round((n - r) / i * t), s = a.get(e) ?? {
+			sum: 0,
+			count: 0
+		};
+		s.sum += o, s.count++, a.set(e, s);
+	}
+	let o = [...a].map(([e, t]) => [e, t.sum / t.count]), s = o.map((e) => e[1]), c = Math.min(...s), l = Math.max(...s) - c, u = (e) => l ? n - (e - c) / l * n : n / 2;
+	return o.map(([e, t], n) => `${n ? "L" : "M"}${e} ${Number(u(t).toFixed(1))}`).join("");
+}
+// src/chart.ts
+var aa = 280, K = 64, oa = class extends P {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			entity: {},
+			samples: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; }
+    svg { display: block; width: 100%; height: 64px; overflow: visible; }
+    .line { fill: none; stroke: var(--chart-color, #8fc0ff); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .area { fill: var(--chart-color, #8fc0ff); opacity: 0.12; }
+    .legend { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.75; margin-top: 4px; }
+    .empty { font-size: 13px; opacity: 0.7; padding: 12px 0; }
+  `];
+	}
+	constructor() {
+		super(), this.samples = null;
+	}
+	willUpdate(e) {
+		e.has("entity") && this.entity && this.load(this.entity);
+	}
+	async load(e) {
+		this.samples = null;
+		let t = [];
+		try {
+			t = await ra(this.hass, e, Date.now());
+		} catch {}
+		e === this.entity && (this.samples = t);
+	}
+	render() {
+		let e = this.hass?.language ?? "en";
+		if (!this.samples) return w`<div class="empty">…</div>`;
+		let t = ia(this.samples, aa, K);
+		if (!t) return w`<div class="empty">${H("no_history", e)}</div>`;
+		let n = this.samples.map((e) => e[1]), r = this.hass.states[this.entity]?.attributes.unit_of_measurement ?? "", i = (t) => `${new Intl.NumberFormat(e, { maximumFractionDigits: 1 }).format(t)} ${r}`.trim(), a = i(n.reduce((e, t) => Math.min(e, t))), o = i(n.reduce((e, t) => Math.max(e, t)));
+		return w`
+      <svg viewBox="0 0 ${aa} ${K}" preserveAspectRatio="none" role="img" aria-label="${H("last_24h", e)}: ${a} – ${o}">
+        ${T`<path class="area" d="${t}L${aa} ${K}L0 ${K}Z"></path><path class="line" d=${t}></path>`}
+      </svg>
+      <div class="legend"><span>${H("last_24h", e)}</span><span>${a} – ${o}</span></div>`;
+	}
+};
+customElements.define("hdc-chart", oa);
+// src/navigate.ts
+function sa(e) {
+	history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
+}
+function ca(e, t) {
+	e.dispatchEvent(new CustomEvent("hass-more-info", {
+		detail: { entityId: t },
+		bubbles: !0,
+		composed: !0
+	}));
+}
+// src/energy-flow.ts
+function la(e) {
+	let t = Math.max(e.solar, 0), n = Math.max(e.home, 0), r = Math.max(e.battery, 0), i = Math.max(-e.battery, 0), a = Math.max(e.grid, 0), o = Math.max(-e.grid, 0), s = Math.min(t, n);
+	t -= s, n -= s;
+	let c = Math.min(t, r);
+	t -= c, r -= c;
+	let l = Math.min(t, o);
+	o -= l;
+	let u = Math.min(i, n);
+	i -= u, n -= u;
+	let d = Math.min(i, o), f = Math.min(a, n);
+	return a -= f, {
+		solarToHome: s,
+		solarToBattery: c,
+		solarToGrid: l,
+		batteryToHome: u,
+		batteryToGrid: d,
+		gridToHome: f,
+		gridToBattery: Math.min(a, r)
+	};
+}
+// src/readings.ts
+var ua = {
+	kW: 1e3,
+	MW: 1e6,
+	GW: 1e9,
+	kWh: 1e3,
+	MWh: 1e6,
+	GWh: 1e9,
+	mW: .001
+};
+function q(e, t) {
+	if (!t) return null;
+	let n = e.states[t];
+	if (!n || n.state.trim() === "") return "missing";
+	let r = Number(n.state);
+	return Number.isFinite(r) ? r * (ua[n.attributes.unit_of_measurement] ?? 1) : "missing";
+}
+var da = (e, t) => t && typeof e == "number" && e !== 0 ? -e : e;
+function eo(e, t, n) {
+	let r = q(e, t.solar?.power), i = q(e, t.home.power), a = da(q(e, t.grid?.power), t.grid?.positive === "export"), o = da(q(e, t.battery?.power), t.battery?.positive === "discharge"), s = [
+		r,
+		i,
+		a,
+		o
+	].includes("missing") ? null : la({
+		solar: r ?? 0,
+		home: i ?? 0,
+		grid: a ?? 0,
+		battery: o ?? 0
+	}), c = [
+		t.solar?.power,
+		t.home.power,
+		t.grid?.power,
+		t.battery?.power
+	].filter((t) => typeof q(e, t) == "number").map((t) => Date.parse(e.states[t].last_updated)), l = c.length ? Math.max(...c) : null;
+	return {
+		solar: r,
+		home: i,
+		grid: a,
+		battery: o,
+		flows: s,
+		lastUpdate: l,
+		level: q(e, t.battery?.level),
+		production: q(e, t.today?.production),
+		consumption: q(e, t.today?.consumption),
+		stale: l !== null && n - l > t.stale_minutes * 6e4
+	};
+}
+var J = (e, t, n) => new Intl.NumberFormat(n, { maximumFractionDigits: t }).format(e);
+function to(e, t) {
+	let n = Math.round(e);
+	return Math.abs(n) < 1e3 ? `${J(n, 0, t)} W` : `${J(e / 1e3, 1, t)} kW`;
+}
+function no(e, t) {
+	return `${J(e / 1e3, 1, t)} kWh`;
+}
+// src/details-panel.ts
+var ro = class extends P {
+	static {
+		this.properties = {
+			config: { attribute: !1 },
+			hass: { attribute: !1 },
+			energy: { attribute: !1 },
+			kind: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    .panel { position: absolute; right: 24px; bottom: 24px; width: min(340px, calc(100% - 32px)); padding: 16px 18px; z-index: 5; background: rgba(9, 18, 40, 0.9); }
+    header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 17px; }
+    .close { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+    .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+    .row b { font-weight: 600; }
+    hdc-chart { margin: 10px 0 6px; }
+    a.more { color: #8fc0ff; font-size: 14px; text-decoration: none; display: inline-block; padding: 8px 0; }
+    @media (max-width: 700px) { .panel { left: 16px; right: 16px; bottom: 16px; width: auto; } }
+  `];
+	}
+	constructor() {
+		super(), this.kind = null, this.energy = null;
+	}
+	open(e, t) {
+		this.kind = e, this.opener = t, this.updateComplete.then(() => this.renderRoot.querySelector(".close")?.focus());
+	}
+	close() {
+		this.kind && (this.kind = null, this.opener?.focus(), this.opener = void 0);
+	}
+	rows(e, t) {
+		let n = this.energy, r = (e, n) => typeof e == "number" ? n(e) : H("no_data", t), i = (e) => r(e, (e) => to(Math.abs(e), t)), a = (e, n, r) => typeof e != "number" || Math.abs(e) < 1 ? H("power", t) : e > 0 ? n : r, o = (e) => e.charAt(0).toUpperCase() + e.slice(1), s = [];
+		return e === "solar" ? (s.push([H("power", t), i(n?.solar)]), n && n.production !== null && s.push([H("today", t), r(n.production, (e) => no(e, t))])) : e === "battery" ? (n && n.level !== null && s.push([H("battery", t), r(n.level, (e) => `${Math.round(e)}%`)]), s.push([o(a(n?.battery, H("charging", t), H("discharging", t))), i(n?.battery)])) : s.push([o(a(n?.grid, H("importing", t), H("exporting", t))), i(n?.grid)]), s;
+	}
+	render() {
+		let e = this.kind, t = this.config?.outside.energy;
+		if (!e || !t) return D;
+		let n = this.hass.language, r = e === "battery" ? t.battery?.level ?? t.battery?.power : t[e]?.power;
+		return w`
+      <section class="panel glass" role="dialog" aria-label=${H(e, n)} @keydown=${this.onKey}>
+        <header><span>${H(e, n)}</span>
+          <button class="close" aria-label=${H("close", n)} @click=${this.close}><ha-icon icon="mdi:close"></ha-icon></button></header>
+        ${this.rows(e, n).map(([e, t]) => w`<div class="row"><span>${e}</span><b>${t}</b></div>`)}
+        ${r ? w`<hdc-chart style="--chart-color:${W[e]}" .hass=${this.hass} .entity=${r}></hdc-chart>` : D}
+        ${t.details_path ? w`<a class="more" href=${t.details_path} @click=${this.onMore}>${H("more", n)} →</a>` : D}
+      </section>`;
+	}
+	onKey(e) {
+		e.key === "Escape" && (e.stopPropagation(), this.close());
+	}
+	onMore(e) {
+		e.metaKey || e.ctrlKey || (e.preventDefault(), sa(this.config.outside.energy.details_path));
+	}
+};
+customElements.define("hdc-details", ro);
+// src/flow-layer.ts
+var io = {
+	solarToHome: ["solar", "home"],
+	solarToBattery: ["solar", "battery"],
+	solarToGrid: ["solar", "grid"],
+	batteryToHome: ["battery", "home"],
+	batteryToGrid: ["battery", "grid"],
+	gridToHome: ["grid", "home"],
+	gridToBattery: ["grid", "battery"]
+}, ao = 50, oo = 8e3;
+function so(e) {
+	if (e < ao) return null;
+	let t = Math.sqrt(Math.min(e, oo) / oo);
+	return {
+		seconds: 6 - 4.5 * t,
+		sparks: 2 + Math.round(8 * t)
+	};
+}
+function co(e, t, n) {
+	let r = Math.hypot(t[0] - e[0], t[1] - e[1]) * .18, i = [(e[0] + t[0]) / 2, (e[1] + t[1]) / 2 - r], a = (r) => (1 - n) ** 2 * e[r] + 2 * (1 - n) * n * i[r] + n ** 2 * t[r];
+	return [a(0), a(1)];
+}
+var lo = class {
+	constructor(e) {
+		this.canvas = e, this.lines = [], this.phase = {}, this.box = {
+			left: 0,
+			top: 0,
+			width: 0,
+			height: 0
+		}, this.started = !1, this.onScreen = !0, this.frame = 0, this.last = 0, this.refresh = () => {
+			let e = window.matchMedia("(prefers-reduced-motion: reduce)").matches, t = this.started && this.onScreen && !document.hidden && this.lines.length > 0 && !e;
+			t && !this.frame ? (this.last = performance.now(), this.frame = requestAnimationFrame(this.tick)) : t || (cancelAnimationFrame(this.frame), this.frame = 0, this.started && this.draw(e));
+		}, this.tick = (e) => {
+			let t = Math.min((e - this.last) / 1e3, .1);
+			this.last = e;
+			for (let e of this.lines) this.phase[e.key] = ((this.phase[e.key] ?? 0) + t / e.seconds) % 1;
+			this.draw(!1), this.frame = requestAnimationFrame(this.tick);
+		};
+	}
+	get running() {
+		return this.frame !== 0;
+	}
+	update(e, t, n) {
+		this.lines = [];
+		for (let n of Object.keys(io)) {
+			let [r, i] = io[n], a = so(e?.[n] ?? 0), o = t[r], s = t[i];
+			a && o && s && this.lines.push({
+				key: n,
+				from: o,
+				to: s,
+				color: W[r],
+				...a
+			});
+		}
+		if (n.width !== this.box.width || n.height !== this.box.height) {
+			let e = window.devicePixelRatio || 1;
+			this.canvas.width = Math.round(n.width * e), this.canvas.height = Math.round(n.height * e);
+		}
+		this.box = n, this.refresh();
+	}
+	start() {
+		this.started || (this.started = !0, document.addEventListener("visibilitychange", this.refresh), typeof IntersectionObserver < "u" && (this.observer = new IntersectionObserver((e) => {
+			this.onScreen = e[e.length - 1].isIntersecting, this.refresh();
+		}), this.observer.observe(this.canvas)), this.refresh());
+	}
+	stop() {
+		this.started = !1, document.removeEventListener("visibilitychange", this.refresh), this.observer?.disconnect(), this.refresh();
+	}
+	draw(e) {
+		let t = this.canvas.getContext("2d");
+		if (!t) return;
+		let n = window.devicePixelRatio || 1;
+		t.setTransform(n, 0, 0, n, 0, 0), t.clearRect(0, 0, this.box.width, this.box.height);
+		for (let n of this.lines) {
+			let r = (e) => {
+				let t = co(n.from, n.to, e);
+				return [t[0] / 100 * this.box.width, t[1] / 100 * this.box.height];
+			};
+			t.strokeStyle = n.color, t.fillStyle = n.color, t.globalAlpha = .35, t.lineWidth = 2, t.shadowBlur = 0, t.beginPath(), t.moveTo(...r(0));
+			for (let e = 1; e <= 24; e++) t.lineTo(...r(e / 24));
+			if (t.stroke(), t.globalAlpha = 1, e) this.arrow(t, r(.48), r(.54));
+			else {
+				t.shadowColor = n.color, t.shadowBlur = 12;
+				for (let e = 0; e < n.sparks; e++) {
+					let i = ((this.phase[n.key] ?? 0) + e / n.sparks) % 1, a = Math.min(1, i * 8, (1 - i) * 8);
+					t.globalAlpha = Math.max(a, 0), t.beginPath(), t.arc(...r(i), 3.2, 0, Math.PI * 2), t.fill();
+				}
+				t.globalAlpha = 1, t.shadowBlur = 0;
+			}
+		}
+	}
+	arrow(e, t, n) {
+		let r = Math.atan2(n[1] - t[1], n[0] - t[0]);
+		e.save(), e.translate(n[0], n[1]), e.rotate(r), e.beginPath(), e.moveTo(9, 0), e.lineTo(-6, -7), e.lineTo(-6, 7), e.closePath(), e.fill(), e.restore();
+	}
+}, uo = {
+	"clear-night": "weather-night",
+	cloudy: "weather-cloudy",
+	fog: "weather-fog",
+	hail: "weather-hail",
+	lightning: "weather-lightning",
+	"lightning-rainy": "weather-lightning-rainy",
+	partlycloudy: "weather-partly-cloudy",
+	pouring: "weather-pouring",
+	rainy: "weather-rainy",
+	snowy: "weather-snowy",
+	"snowy-rainy": "weather-snowy-rainy",
+	sunny: "weather-sunny",
+	windy: "weather-windy",
+	"windy-variant": "weather-windy-variant"
+}, es = {
+	solar: "mdi:solar-power-variant",
+	battery: "mdi:home-battery",
+	grid: "mdi:transmission-tower",
+	home: "mdi:home"
+}, ts = class extends P {
+	static {
+		this.properties = {
+			config: { attribute: !1 },
+			hass: { attribute: !1 },
+			energy: { attribute: !1 },
+			size: { state: !0 },
+			aspect: { state: !0 },
+			broken: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; position: absolute; inset: 0; overflow: hidden; }
+    .view { position: absolute; inset: 0; }
+    .stage { position: absolute; transform-origin: 0 0; }
+    .picture {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+      mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
+      mask-composite: intersect; -webkit-mask-composite: source-in;
+    }
+    canvas, svg.outline { position: absolute; inset: 0; width: 100%; height: 100%; }
+    canvas { pointer-events: none; }
+    .house { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; transition: fill 0.2s, stroke 0.2s; outline: none; }
+    .house.way-in { cursor: pointer; }
+    .house.way-in:hover, .house.way-in:focus-visible { fill: rgba(96, 165, 250, 0.13); stroke: #8fc0ff; filter: drop-shadow(0 0 8px #60a5fa); }
+    .marker { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; padding: 7px 12px; min-height: 44px; white-space: nowrap; text-align: left; }
+    .marker ha-icon, .item ha-icon { color: var(--node); }
+    .marker b, .item b { display: block; font-size: 16px; font-weight: 600; line-height: 1.2; }
+    .marker small, .item small { display: block; font-size: 12px; opacity: 0.8; }
+    .marker .hint { color: #8fc0ff; display: none; }
+    .touch .marker .hint, .marker:hover .hint, .marker:focus-visible .hint, svg.outline:hover ~ .home .hint, svg.outline:focus-within ~ .home .hint { display: block; }
+    .stale .marker:not(.entity), .stale .item, .stale .summary { filter: grayscale(1); opacity: 0.65; }
+    .top { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 18px; pointer-events: none; z-index: 1; }
+    h1 { margin: 0; font-size: 24px; font-weight: 600; }
+    .weather { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+    .weather ha-icon { --mdc-icon-size: 26px; color: #ffc94a; }
+    .bottom { position: absolute; left: 24px; bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 1; }
+    .summary, .stale-note, .picture-error { padding: 9px 14px; font-size: 14px; }
+    .stale-note { color: #ffd38a; }
+    .picture-error { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); }
+    .list { position: absolute; left: 16px; right: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .item { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 60px; text-align: left; }
+    .narrow .marker { padding: 0; width: 44px; min-width: 44px; justify-content: center; border-radius: 50%; }
+    .narrow .marker span { display: none; }
+    .narrow .marker.home { width: auto; border-radius: 14px; padding: 4px 12px; }
+    .narrow .marker.home span { display: block; }
+    .narrow .top { left: 16px; top: 14px; right: 16px; justify-content: space-between; }
+    .narrow .bottom { left: 16px; right: 16px; bottom: 14px; }
+  `];
+	}
+	constructor() {
+		super(), this.energy = null, this.size = {
+			width: 1400,
+			height: 800
+		}, this.aspect = 16 / 9, this.broken = null;
+	}
+	connectedCallback() {
+		super.connectedCallback(), typeof ResizeObserver < "u" && (this.observer = new ResizeObserver(() => this.resized(this.clientWidth, this.clientHeight)), this.observer.observe(this)), this.layer && this.layer.start();
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.observer?.disconnect(), this.layer?.stop();
+	}
+	resized(e, t) {
+		e && t && (e !== this.size.width || t !== this.size.height) && (this.size = {
+			width: e,
+			height: t
+		});
+	}
+	get narrow() {
+		return ri(this.size);
+	}
+	get pictureHeight() {
+		return this.narrow ? Math.round(this.size.height * .56) : this.size.height;
+	}
+	get pictureBox() {
+		return U({
+			width: this.size.width,
+			height: this.pictureHeight
+		}, this.aspect, this.narrow ? lr(this.config.outside.house.outline) : void 0);
+	}
+	get locale() {
+		return this.hass.language;
+	}
+	text(e) {
+		let t = this.energy, n = (e) => typeof e == "number" ? to(Math.abs(e), this.locale) : H("no_data", this.locale);
+		return e !== "battery" || !t || t.level === null ? { main: n(t?.[e]) } : {
+			main: typeof t.level == "number" ? `${Math.round(t.level)}%` : H("no_data", this.locale),
+			sub: (typeof t.battery == "number" && Math.abs(t.battery) >= 1 ? t.battery > 0 ? "+" : "−" : "") + n(t.battery)
+		};
+	}
+	label(e) {
+		let { main: t, sub: n } = this.text(e);
+		return [H(e, this.locale), [t, n].filter(Boolean).join(", ")].join(": ");
+	}
+	updated() {
+		let e = this.renderRoot.querySelector("canvas");
+		if (!e) return;
+		this.layer || (this.layer = new lo(e), this.layer.start());
+		let t = this.config.outside.energy;
+		this.layer.update(this.energy?.stale ? null : this.energy?.flows ?? null, {
+			solar: t?.solar?.position,
+			home: t?.home.position,
+			grid: t?.grid?.position,
+			battery: t?.battery?.position
+		}, this.pictureBox);
+	}
+	render() {
+		let { outside: e, title: t } = this.config, n = this.pictureBox, r = e.energy;
+		return w`<div class=${[
+			"view",
+			this.narrow && "narrow",
+			this.energy?.stale && "stale",
+			window.matchMedia("(hover: none)").matches && "touch"
+		].filter(Boolean).join(" ")}>
+      <div class="top">${t ? w`<h1>${t}</h1>` : D}${this.weather()}</div>
+      <div class="stage" style="left:${n.left}px;top:${n.top}px;width:${n.width}px;height:${n.height}px">
+        ${this.picture()}
+        <canvas></canvas>
+        ${this.outline(e.house.outline)}
+        ${r ? [
+			"solar",
+			"battery",
+			"grid",
+			"home"
+		].map((e) => r[e] ? this.marker(e, r[e].position) : D) : this.enterButton()}
+        ${e.markers.map((e) => this.entityMarker(e.entity, e.position, e.name))}
+      </div>
+      ${this.narrow && r ? this.list() : D}
+      <div class="bottom">${this.summary()}${this.staleNote()}</div>
+      <hdc-details .config=${this.config} .hass=${this.hass} .energy=${this.energy}></hdc-details>
+    </div>`;
+	}
+	picture() {
+		let { image: e, image_day: t } = this.config.outside, n = this.hass.states["sun.sun"]?.state === "above_horizon", r = n && t ? t : e, i = n && !t ? "brightness(1.15)" : "";
+		return w`
+      <img class="picture" alt="" draggable="false" src=${r} style=${i ? `filter: ${i}` : ""}
+        ?hidden=${this.broken === r} @load=${this.onLoad} @error=${() => {
+			this.broken = r;
+		}}>
+      ${this.broken === r ? w`<div class="picture-error glass">${H("picture_error", this.locale)}</div>` : D}`;
+	}
+	onLoad(e) {
+		let t = e.target;
+		this.broken = null, t.naturalWidth && t.naturalHeight && (this.aspect = t.naturalWidth / t.naturalHeight);
+	}
+	outline(e) {
+		let t = e.map((e) => e.join(",")).join(" "), n = !!this.config.inside;
+		return w`<svg class="outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden=${n ? "false" : "true"}>
+      ${n ? T`<polygon class="house way-in" points=${t} role="button" tabindex="0" aria-label=${H("enter_house", this.locale)}
+            @click=${this.enter} @keydown=${this.onHouseKey}></polygon>` : T`<polygon class="house" points=${t}></polygon>`}
+    </svg>`;
+	}
+	marker(e, [t, n]) {
+		let { main: r, sub: i } = this.text(e), a = `left:${t}%;top:${n}%;--node:${W[e]}`, o = e === "home" && this.config.inside, s = w`<ha-icon icon=${es[e]}></ha-icon><span><b>${r}</b>${i ? w`<small>${i}</small>` : D}
+      ${o ? w`<small class="hint">${H("enter", this.locale)}</small>` : D}</span>`;
+		return e === "home" && !o ? w`<div class="marker glass home" style=${a}>${s}</div>` : w`<button class="marker glass ${e}" style=${a} aria-label=${o ? `${this.label(e)}. ${H("enter_house", this.locale)}` : this.label(e)}
+      @click=${(t) => e === "home" ? this.enter() : this.details(e, t)}>${s}</button>`;
+	}
+	enterButton() {
+		if (!this.config.inside) return D;
+		let e = lr(this.config.outside.house.outline);
+		return w`<button class="marker glass home" style="left:${e.left + e.width / 2}%;top:${e.top + e.height / 2}%;--node:${W.home}"
+      aria-label=${H("enter_house", this.locale)} @click=${this.enter}><ha-icon icon="mdi:home"></ha-icon><span><b>${H("enter", this.locale)}</b></span></button>`;
+	}
+	entityMarker(e, [t, n], r) {
+		let i = this.hass.states[e], a = e.startsWith("camera."), o = r ?? i?.attributes.friendly_name ?? e, s = a ? "" : i ? this.hass.formatEntityState?.(i) ?? i.state : H("no_data", this.locale), c = a ? "mdi:cctv" : i?.attributes.icon ?? "mdi:information-outline";
+		return w`<button class="marker glass entity" style="left:${t}%;top:${n}%;--node:#c4b5fd" aria-label=${s ? `${o}: ${s}` : o}
+      @click=${() => ca(this, e)}><ha-icon icon=${c}></ha-icon><span><b>${o}</b>${s ? w`<small>${s}</small>` : D}</span></button>`;
+	}
+	list() {
+		let e = this.config.outside.energy, t = [
+			"solar",
+			"battery",
+			"grid",
+			"home"
+		].filter((t) => e[t]);
+		return w`<div class="list" style="top:${this.pictureHeight + 12}px">${t.map((e) => {
+			let { main: t, sub: n } = this.text(e), r = w`<ha-icon icon=${es[e]}></ha-icon><span><small>${H(e, this.locale)}</small><b>${t}</b>${n ? w`<small>${n}</small>` : D}</span>`, i = `--node:${W[e]}`;
+			return e === "home" ? w`<div class="item glass" style=${i}>${r}</div>` : w`<button class="item glass" style=${i} aria-label=${this.label(e)} @click=${(t) => this.details(e, t)}>${r}</button>`;
+		})}</div>`;
+	}
+	weather() {
+		let e = this.config.outside.weather, t = e ? this.hass.states[e] : void 0;
+		return !t || !Number.isFinite(t.attributes.temperature) ? D : w`<div class="weather"><ha-icon icon=${`mdi:${uo[t.state] ?? "weather-cloudy"}`}></ha-icon><span>${new Intl.NumberFormat(this.locale).format(t.attributes.temperature)}${t.attributes.temperature_unit ?? "°"}</span>
+      ${this.hass.formatEntityState ? w`<span>${this.hass.formatEntityState(t)}</span>` : D}</div>`;
+	}
+	summary() {
+		let e = this.energy;
+		if (!e || e.production === null && e.consumption === null) return D;
+		let t = (e, t) => t === null ? [] : [`${H(e, this.locale)} ${typeof t == "number" ? no(t, this.locale) : H("no_data", this.locale)}`];
+		return w`<div class="summary glass">${H("today", this.locale)}: ${[...t("produced", e.production), ...t("used", e.consumption)].join(" · ")}</div>`;
+	}
+	staleNote() {
+		if (!this.energy?.stale || !this.energy.lastUpdate) return D;
+		let e = new Date(this.energy.lastUpdate), t = e.toDateString() === (/* @__PURE__ */ new Date()).toDateString(), n = e.toLocaleTimeString(this.locale, {
+			hour: "2-digit",
+			minute: "2-digit"
+		});
+		return w`<div class="stale-note glass">${H("last_reading", this.locale)}: ${t ? n : `${e.toLocaleDateString(this.locale)} ${n}`}</div>`;
+	}
+	details(e, t) {
+		this.dispatchEvent(new CustomEvent("hdc-details", {
+			detail: e,
+			bubbles: !0,
+			composed: !0
+		})), this.renderRoot.querySelector("hdc-details").open(e, t.currentTarget);
+	}
+	enter() {
+		this.dispatchEvent(new CustomEvent("hdc-enter", {
+			bubbles: !0,
+			composed: !0
+		}));
+	}
+	onHouseKey(e) {
+		(e.key === "Enter" || e.key === " ") && (e.preventDefault(), this.enter());
+	}
+};
+customElements.define("hdc-outside", ts);
+// src/controls/base.ts
+var Y = class extends P {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			entity: {},
+			actions: { attribute: !1 },
+			tick: { type: Number }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; }
+    .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; }
+    .name { flex: 1; min-width: 0; font-size: 15px; }
+    .name > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .name small { display: block; font-size: 12.5px; opacity: 0.75; }
+    .unavailable { opacity: 0.45; }
+    .unavailable button { cursor: not-allowed; }
+    .error { color: #ff9d9d; opacity: 1 !important; }
+    .value { font-size: 16px; font-weight: 600; white-space: nowrap; }
+    .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(124, 170, 255, 0.12); flex: none; }
+    .round:hover { background: rgba(124, 170, 255, 0.24); }
+    .round:disabled { opacity: 0.35; cursor: default; }
+    .toggle { width: 52px; height: 44px; flex: none; position: relative; }
+    .toggle::before { content: ''; position: absolute; inset: 7px 0; border-radius: 15px; background: rgba(150, 175, 220, 0.28); transition: background 0.15s; }
+    .toggle::after { content: ''; position: absolute; left: 4px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+    .toggle[aria-checked='true']::before { background: #ffb84d; }
+    .toggle[aria-checked='true']::after { transform: translateX(22px); }
+  `];
+	}
+	get state() {
+		return this.hass.states[this.entity];
+	}
+	get available() {
+		return un(this.state);
+	}
+	get friendlyName() {
+		return this.state?.attributes.friendly_name ?? this.entity;
+	}
+	supports(e) {
+		return !!((this.state?.attributes.supported_features ?? 0) & e);
+	}
+	text(e) {
+		return H(e, this.hass.language);
+	}
+	number(e, t = 1) {
+		return new Intl.NumberFormat(this.hass.language, { maximumFractionDigits: t }).format(e);
+	}
+	current(e, t) {
+		let n = this.actions.pending(this.entity, e);
+		return n && !n.error ? n.value : t;
+	}
+	call(e, t, n, r, i = null) {
+		if (!this.available) return;
+		let [a, o] = n.split(".");
+		this.actions.run(this.entity, e, t, {
+			domain: a,
+			service: o,
+			data: r
+		}, i);
+	}
+	heading(e, t) {
+		let n = e.some((e) => this.actions.pending(this.entity, e)?.error), r = this.available ? n ? w`<small class="error" role="alert">${this.text("failed")}</small>` : t ? w`<small>${t}</small>` : D : w`<small>${this.text("unavailable")}</small>`;
+		return w`<div class="name"><span>${this.friendlyName}</span>${r}</div>`;
+	}
+	toggle(e, t) {
+		return w`<button class="toggle" role="switch" aria-checked=${e ? "true" : "false"} aria-label=${this.friendlyName}
+      ?disabled=${!this.available} @click=${t}></button>`;
+	}
+	get rowClass() {
+		return this.available ? "row" : "row unavailable";
+	}
+}, ns = class extends P {
+	static {
+		this.properties = {
+			value: { type: Number },
+			min: { type: Number },
+			max: { type: Number },
+			label: {}
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; }
+    input { width: 100%; height: 36px; margin: 0; accent-color: var(--slider-color, #ffb84d); cursor: pointer; }
+  `];
+	}
+	constructor() {
+		super(), this.held = !1, this.letGo = () => {
+			setTimeout(() => {
+				this.held = !1, this.requestUpdate();
+			});
+		}, this.value = 0, this.min = 0, this.max = 100, this.label = "";
+	}
+	render() {
+		return w`<input type="range" min=${this.min} max=${this.max} aria-label=${this.label}
+      @input=${() => {
+			this.held = !0;
+		}} @change=${this.released} @pointerup=${this.letGo} @pointercancel=${this.letGo} @blur=${this.letGo}>`;
+	}
+	updated() {
+		this.held || (this.renderRoot.querySelector("input").value = String(Math.round(this.value)));
+	}
+	released(e) {
+		this.held = !1, this.dispatchEvent(new CustomEvent("hdc-slide", { detail: Number(e.target.value) }));
+	}
+};
+customElements.define("hdc-slider", ns);
+// src/controls/switches.ts
+var rs = class extends Y {
+	render() {
+		let e = this.current("state", this.state?.state) === "on", t = this.state?.attributes.supported_color_modes ?? [], n = this.available && e && t.some((e) => e !== "onoff"), r = this.current("brightness", Math.round((this.state?.attributes.brightness ?? 0) / 2.55)), i = e ? "off" : "on";
+		return w`<div class=${this.rowClass}>
+        ${this.heading(["state", "brightness"], n ? `${r}%` : void 0)}
+        ${this.toggle(e, () => this.call("state", i, `light.turn_${i}`, void 0, (e) => e.state === i))}
+      </div>
+      ${n ? w`<hdc-slider .value=${r} .min=${1} .label=${`${this.friendlyName}: ${this.text("brightness")}`}
+        @hdc-slide=${(e) => this.dim(e.detail)}></hdc-slider>` : D}`;
+	}
+	dim(e) {
+		this.call("brightness", e, "light.turn_on", { brightness_pct: e }, (t) => Math.abs((t.attributes.brightness ?? 0) / 2.55 - e) <= 1);
+	}
+}, is = class extends Y {
+	render() {
+		let e = this.current("state", this.state?.state) === "on", t = e ? "off" : "on";
+		return w`<div class=${this.rowClass}>${this.heading(["state"])}
+      ${this.toggle(e, () => this.call("state", t, `switch.turn_${t}`, void 0, (e) => e.state === t))}</div>`;
+	}
+}, as = 1, os = 2, ss = 8, cs = class extends Y {
+	render() {
+		let e = this.state?.attributes.current_position, t = typeof e == "number" ? `${e}%` : this.state && (this.hass.formatEntityState?.(this.state) ?? this.state.state), n = (e, t, n, r, i) => this.supports(e) ? w`<button class="round ${t}" ?disabled=${!this.available} aria-label="${this.friendlyName}: ${r}" @click=${i}><ha-icon icon=${n}></ha-icon></button>` : D, r = (...e) => (t) => e.includes(t.state);
+		return w`<div class=${this.rowClass}>${this.heading(["move"], t)}
+      ${n(as, "open", "mdi:arrow-up", this.text("open"), () => this.call("move", "open", "cover.open_cover", void 0, r("open", "opening")))}
+      ${n(ss, "stop", "mdi:stop", this.text("stop"), () => this.call("move", "stop", "cover.stop_cover"))}
+      ${n(os, "close", "mdi:arrow-down", this.text("close_cover"), () => this.call("move", "close", "cover.close_cover", void 0, r("closed", "closing")))}
+    </div>`;
+	}
+}, ls = class extends Y {
+	static {
+		this.properties = {
+			...Y.properties,
+			name: {}
+		};
+	}
+	render() {
+		let e = this.state ? this.hass.formatEntityState?.(this.state) ?? this.state.state : this.text("unavailable"), t = this.name ?? this.friendlyName;
+		return w`<button class=${this.rowClass} style="width:100%;text-align:left" aria-label="${t}: ${e}" @click=${() => ca(this, this.entity)}>
+      <span class="name"><span>${t}</span></span>
+      <span class="value">${e}</span></button>`;
+	}
+};
+customElements.define("hdc-light", rs), customElements.define("hdc-switch", is), customElements.define("hdc-cover", cs), customElements.define("hdc-other", ls);
+// src/controls/climate.ts
+var us = {
+	off: "mode_off",
+	auto: "mode_auto",
+	heat: "mode_heat"
+}, ds = 600, ec = class extends Y {
+	static {
+		this.properties = {
+			...Y.properties,
+			draft: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [...Y.styles, o`
+    .target { font-size: 22px; font-weight: 600; min-width: 74px; text-align: center; }
+    .modes { display: flex; gap: 8px; padding-bottom: 6px; }
+    .mode { flex: 1; min-height: 44px; border-radius: 12px; background: rgba(124, 170, 255, 0.12); font-size: 14px; }
+    .mode[aria-pressed='true'] { background: #ff9a4d; color: #1b0f04; font-weight: 600; }
+  `];
+	}
+	constructor() {
+		super(), this.draft = null;
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.send();
+	}
+	get target() {
+		let e = this.state?.attributes.temperature;
+		return this.draft ?? this.current("target", typeof e == "number" ? e : null);
+	}
+	step(e) {
+		let t = this.state.attributes, n = t.target_temp_step || .5, r = Math.round((this.target + e * n) / n) * n;
+		this.draft = Number(Math.min(t.max_temp ?? 30, Math.max(t.min_temp ?? 5, r)).toFixed(2)), clearTimeout(this.timer), this.timer = setTimeout(() => this.send(), ds);
+	}
+	send() {
+		clearTimeout(this.timer);
+		let e = this.draft;
+		e !== null && (this.draft = null, e !== this.state?.attributes.temperature && this.call("target", e, "climate.set_temperature", { temperature: e }, (t) => t.attributes.temperature === e));
+	}
+	render() {
+		let e = this.state?.attributes ?? {}, t = this.target, n = this.current("mode", this.state?.state), r = Object.keys(us).filter((t) => e.hvac_modes?.includes(t)), i = [typeof e.current_temperature == "number" ? `${this.number(e.current_temperature)}°` : "", e.hvac_action === "heating" ? this.text("heating") : ""].filter(Boolean).join(" · ");
+		return w`<div class=${this.rowClass}>${this.heading(["target", "mode"], i)}
+        ${this.available && t !== null ? w`
+          <button class="round cooler" aria-label=${this.text("cooler")} @click=${() => this.step(-1)}><ha-icon icon="mdi:minus"></ha-icon></button>
+          <span class="target" aria-live="polite" aria-label="${this.text("target")}: ${this.number(t, 2)}°">${this.number(t, 2)}°</span>
+          <button class="round warmer" aria-label=${this.text("warmer")} @click=${() => this.step(1)}><ha-icon icon="mdi:plus"></ha-icon></button>` : D}
+      </div>
+      ${this.available && r.length > 1 ? w`<div class="modes">${r.map((e) => w`
+        <button class="mode" data-mode=${e} aria-pressed=${e === n ? "true" : "false"}
+          @click=${() => this.call("mode", e, "climate.set_hvac_mode", { hvac_mode: e }, (t) => t.state === e)}>${this.text(us[e])}</button>`)}</div>` : D}`;
+	}
+};
+customElements.define("hdc-climate", ec);
+// src/controls/media.ts
+var tc = 1, nc = 4, rc = 128, ic = 256, ac = 1024, oc = 16384, sc = class extends Y {
+	static {
+		this.styles = [...Y.styles, o`.volume { display: flex; align-items: center; gap: 12px; } .volume hdc-slider { flex: 1; }`];
+	}
+	render() {
+		let e = this.state?.attributes ?? {}, t = this.state?.state ?? "off", n = this.current("power", t !== "off" && t !== "standby"), r = this.current("play", t === "playing"), i = [e.media_title, e.media_artist].filter(Boolean).join(" · ") || e.source || this.state && this.hass.formatEntityState?.(this.state), a = this.available && n, o = (e, t, n, r) => w`<button class="round ${e}" aria-label="${this.friendlyName}: ${n}" @click=${r}><ha-icon icon=${t}></ha-icon></button>`, s = this.available && this.supports(n ? ic : rc), c = Math.round(this.current("volume", (e.volume_level ?? 0) * 100));
+		return w`<div class=${this.rowClass}>${this.heading([
+			"power",
+			"play",
+			"volume",
+			"step"
+		], i)}
+        ${a && this.supports(r ? tc : oc) ? o("play", r ? "mdi:pause" : "mdi:play", this.text(r ? "pause" : "play"), () => this.call("play", !r, r ? "media_player.media_pause" : "media_player.media_play", void 0, (e) => e.state === "playing" == !r)) : D}
+        ${s ? o("power", "mdi:power", this.text("power"), () => this.call("power", !n, n ? "media_player.turn_off" : "media_player.turn_on", void 0, (e) => [
+			"off",
+			"standby",
+			"unavailable"
+		].includes(e.state) === n)) : D}
+      </div>
+      ${a ? this.supports(nc) ? w`<div class="volume"><ha-icon icon="mdi:volume-high"></ha-icon><hdc-slider .value=${c} .label="${this.friendlyName}: ${this.text("volume")}"
+            @hdc-slide=${(e) => this.call("volume", e.detail, "media_player.volume_set", { volume_level: e.detail / 100 }, (t) => Math.abs((t.attributes.volume_level ?? 0) * 100 - e.detail) <= 2)}></hdc-slider></div>` : this.supports(ac) ? w`<div class="volume"><ha-icon icon="mdi:volume-high"></ha-icon>
+              ${o("quieter", "mdi:minus", this.text("volume_down"), () => this.call("step", "down", "media_player.volume_down"))}
+              ${o("louder", "mdi:plus", this.text("volume_up"), () => this.call("step", "up", "media_player.volume_up"))}</div>` : D : D}`;
+	}
+};
+customElements.define("hdc-media", sc);
+// src/controls/camera.ts
+var cc = 1e4, lc = class extends Y {
+	static {
+		this.properties = {
+			...Y.properties,
+			shot: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [...Y.styles, o`
+    button { display: block; width: 100%; border-radius: 12px; overflow: hidden; position: relative; background: #0b1428; min-height: 120px; }
+    img { display: block; width: 100%; }
+    .caption { position: absolute; left: 12px; bottom: 8px; text-shadow: 0 1px 4px #000; font-size: 14px; }
+  `];
+	}
+	constructor() {
+		super(), this.shot = 0;
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.timer = setInterval(() => {
+			document.hidden || this.shot++;
+		}, cc);
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), clearInterval(this.timer);
+	}
+	render() {
+		let e = this.available ? this.state.attributes.entity_picture : void 0;
+		if (!e) return w`<div class="row unavailable">${this.heading([], this.text("unavailable"))}</div>`;
+		let t = `${e}${e.includes("?") ? "&" : "?"}_shot=${this.shot}`;
+		return w`<button aria-label=${this.friendlyName} @click=${() => ca(this, this.entity)}>
+      <img alt="" src=${t}><span class="caption">${this.friendlyName}</span></button>`;
+	}
+};
+customElements.define("hdc-camera", lc);
+// src/controls/sensor.ts
+var uc = class extends Y {
+	static {
+		this.properties = {
+			...Y.properties,
+			name: {},
+			color: {}
+		};
+	}
+	render() {
+		let e = this.state && this.state.state !== "" ? Number(this.state.state) : NaN, t = this.state?.attributes.unit_of_measurement ?? "", n = Number.isFinite(e) ? `${this.number(e)}${t === "%" || t.startsWith("°") ? "" : " "}${t}` : this.text("no_data");
+		return w`<div class="row"><div class="name"><span>${this.name}</span></div><span class="value">${n}</span></div>
+      <hdc-chart style="--chart-color:${this.color}" .hass=${this.hass} .entity=${this.entity}></hdc-chart>`;
+	}
+};
+customElements.define("hdc-sensor", uc);
+// src/room-panel.ts
+var dc = class extends P {
+	static {
+		this.properties = {
+			config: { attribute: !1 },
+			hass: { attribute: !1 },
+			actions: { attribute: !1 },
+			room: {},
+			tick: { type: Number }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: flex; flex-direction: column; min-height: 0; }
+    nav { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; scrollbar-width: none; flex: none; }
+    nav button { flex: none; padding: 0 14px; min-height: 44px; border-radius: 22px; font-size: 14px; background: rgba(124, 170, 255, 0.1); }
+    nav button[aria-selected='true'] { background: #3b6fd8; font-weight: 600; }
+    .body { overflow-y: auto; flex: 1; min-height: 0; padding: 2px 4px 20px; }
+    h2 { margin: 4px 0 12px; font-size: 26px; font-weight: 600; }
+    section { padding: 10px 16px; margin-bottom: 12px; }
+    h3 { margin: 4px 0; font-size: 13px; font-weight: 600; opacity: 0.7; display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
+    .all-off { font-size: 13px; color: #ffcf8a; min-height: 44px; padding: 0 4px; margin: -8px 0; }
+    .empty { font-size: 15px; line-height: 1.5; padding: 16px; }
+    section > * + * { border-top: 1px solid rgba(124, 170, 255, 0.12); }
+    section > h3 + * { border-top: 0; }
+  `];
+	}
+	updated(e) {
+		e.has("room") && (this.renderRoot.querySelector(".body").scrollTop = 0, this.renderRoot.querySelector("[aria-selected=true]")?.scrollIntoView?.({
+			block: "nearest",
+			inline: "center"
+		}));
+	}
+	get rooms() {
+		return this.config.inside.rooms;
+	}
+	go(e) {
+		this.dispatchEvent(new CustomEvent("hdc-room", {
+			detail: e,
+			bubbles: !0,
+			composed: !0
+		}));
+	}
+	onTabKey(e) {
+		let t = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+		if (!t) return;
+		e.preventDefault();
+		let n = this.rooms.findIndex((e) => e.id === this.room);
+		this.go(this.rooms[(n + t + this.rooms.length) % this.rooms.length].id), this.updateComplete.then(() => this.renderRoot.querySelector("[aria-selected=true]")?.focus());
+	}
+	render() {
+		let e = this.rooms.find((e) => e.id === this.room);
+		if (!e) return D;
+		let t = this.hass.language, n = li(this.hass, e), r = n.lights.some((e) => this.hass.states[e]?.state === "on"), i = (e, n, r = D) => n.length ? w`<section class="glass" data-kind=${e}><h3>${H(e, t)}${r}</h3>${n}</section>` : D, { hass: a, actions: o, tick: s } = this, c = [n.temperature, n.humidity].filter((e) => e && !e.startsWith("climate.")), l = !c.length && [
+			n.lights,
+			n.switches,
+			n.climate,
+			n.media,
+			n.covers,
+			n.cameras,
+			n.others
+		].every((e) => !e.length), u = n.lights.length > 1 && r ? w`<button class="all-off" @click=${() => this.actions.toggleLights(n.lights)}>${H("all_off", t)}</button>` : D;
+		return w`
+      <nav role="tablist" aria-label=${H("rooms", t)} @keydown=${this.onTabKey}>${this.rooms.map((t) => w`
+        <button role="tab" aria-selected=${t.id === e.id ? "true" : "false"} tabindex=${t.id === e.id ? 0 : -1} @click=${() => this.go(t.id)}>${t.name}</button>`)}</nav>
+      <div class="body" role="tabpanel" aria-label=${e.name}>
+        <h2>${e.name}</h2>
+        ${l ? w`<div class="empty glass">${H("empty_room", t)}</div>` : D}
+        ${i("lights", [...n.lights.map((e) => w`<hdc-light .hass=${a} .actions=${o} .tick=${s} .entity=${e}></hdc-light>`), ...n.switches.map((e) => w`<hdc-switch .hass=${a} .actions=${o} .tick=${s} .entity=${e}></hdc-switch>`)], u)}
+        ${i("climate", n.climate.map((e) => w`<hdc-climate .hass=${a} .actions=${o} .tick=${s} .entity=${e}></hdc-climate>`))}
+        ${i("media", n.media.map((e) => w`<hdc-media .hass=${a} .actions=${o} .tick=${s} .entity=${e}></hdc-media>`))}
+        ${i("covers", n.covers.map((e) => w`<hdc-cover .hass=${a} .actions=${o} .tick=${s} .entity=${e}></hdc-cover>`))}
+        ${i("cameras", n.cameras.map((e) => w`<hdc-camera .hass=${a} .actions=${o} .entity=${e}></hdc-camera>`))}
+        ${i("sensors", c.map((e) => w`<hdc-sensor .hass=${a} .actions=${o} .entity=${e}
+          .name=${H(e === n.humidity ? "humidity" : "temperature", t)} .color=${e === n.humidity ? "#60a5fa" : "#ffb84d"}></hdc-sensor>`))}
+        ${i("others", n.others.map((e) => w`<hdc-other .hass=${a} .actions=${o} .entity=${e.entity} .name=${e.name}></hdc-other>`))}
+      </div>`;
+	}
+};
+customElements.define("hdc-room", dc);
+// src/router.ts
+var X = { level: "outside" }, Z = { level: "inside" }, Q = (e) => e.level === "outside" ? 0 : e.level === "inside" ? 1 : 2, $ = (e) => `#${encodeURIComponent(e.level === "room" ? e.room : e.level)}`, el = (e, t) => $(e) === $(t), tl = class {
+	constructor(e) {
+		this.options = e, this.current = X, this.path = "", this.onAddress = () => {
+			if (location.pathname !== this.path) return;
+			let e = this.parse(location.hash);
+			e ? el(e, this.current) || this.set(e) : this.write(this.current, !1);
+		};
+	}
+	get route() {
+		return this.current;
+	}
+	connect() {
+		if (this.options.isolated) return;
+		this.path = location.pathname;
+		let e = this.parse(location.hash);
+		this.current = e ?? this.remembered() ?? X, e && history.state?.hdc === Q(e) || this.seed(), this.remember(), window.addEventListener("popstate", this.onAddress), window.addEventListener("location-changed", this.onAddress);
+	}
+	disconnect() {
+		window.removeEventListener("popstate", this.onAddress), window.removeEventListener("location-changed", this.onAddress);
+	}
+	go(e) {
+		if (el(e, this.current)) return;
+		if (this.options.isolated) return this.set(e);
+		let t = Q(e) > Q(this.current);
+		t && Q(e) - Q(this.current) > 1 && this.write(Z, !0), this.write(e, t), this.set(e);
+	}
+	up() {
+		let e = Q(this.current);
+		if (e === 0) return;
+		let t = e === 2 ? Z : X;
+		if (this.options.isolated) return this.set(t);
+		history.state?.hdc === e ? history.back() : (this.write(t, !1), this.set(t));
+	}
+	set(e) {
+		this.current = e, this.options.isolated || this.remember(), this.options.onChange(e);
+	}
+	seed() {
+		let e = Q(this.current);
+		this.write(X, !1), e > 0 && this.write(Z, !0), e > 1 && this.write(this.current, !0);
+	}
+	write(e, t) {
+		let n = `${this.path}${location.search}${$(e)}`, r = {
+			...history.state,
+			hdc: Q(e)
+		};
+		t ? history.pushState(r, "", n) : history.replaceState(r, "", n);
+	}
+	parse(e) {
+		if (!e) return null;
+		let t;
+		try {
+			t = decodeURIComponent(e.replace(/^#/, ""));
+		} catch {
+			return null;
+		}
+		return t === "outside" ? X : t === "inside" ? Z : this.options.roomIds.includes(t) ? {
+			level: "room",
+			room: t
+		} : null;
+	}
+	remembered() {
+		if (this.options.start !== "last") return null;
+		try {
+			return this.parse(localStorage.getItem(this.options.storageKey));
+		} catch {
+			return null;
+		}
+	}
+	remember() {
+		try {
+			localStorage.setItem(this.options.storageKey, $(this.current));
+		} catch {}
+	}
+}, nl = 800, rl = 3e4, il = "cubic-bezier(0.45, 0, 0.2, 1)", al = class extends P {
+	static {
+		this.properties = {
+			config: { state: !0 },
+			route: { state: !0 },
+			leaving: { state: !0 },
+			size: { state: !0 },
+			tick: { state: !0 },
+			now: { state: !0 }
+		};
+	}
+	static {
+		this.styles = [G, o`
+    :host { display: block; }
+    .frame {
+      position: relative; overflow: hidden; outline: none; height: calc(100vh - var(--header-height, 56px)); height: calc(100dvh - var(--header-height, 56px)); min-height: 420px;
+      background: radial-gradient(ellipse at 50% 40%, #0b1836, #040913 70%);
+    }
+    hdc-outside, hdc-inside { transform-origin: 0 0; }
+    [hidden] { display: none !important; }
+    [inert] { pointer-events: none; }
+    hdc-room { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; padding: 16px 20px 0 8px; animation: rise 0.45s 0.15s both; }
+    .narrow hdc-room { left: 0; top: 40%; width: auto !important; padding: 8px 12px 0; background: linear-gradient(transparent, #040913 24px); }
+    .back { position: absolute; z-index: 3; left: 20px; top: 16px; min-height: 48px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; border-radius: 24px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @media (prefers-reduced-motion: reduce) { hdc-room { animation: none; } }
+  `];
+	}
+	constructor() {
+		super(), this.preview = !1, this.tracked = /* @__PURE__ */ new Set(), this.actions = new dn(() => this.currentHass, () => {
+			this.tick++;
+		}), this.animations = [], this.transition = 0, this.route = { level: "outside" }, this.leaving = null, this.size = {
+			width: 1400,
+			height: 800
+		}, this.tick = 0, this.now = Date.now();
+	}
+	setConfig(e) {
+		this.config = or(e), this.currentHass && (this.tracked = ci(this.currentHass, this.config)), this.isConnected && this.startRouter();
+	}
+	get hass() {
+		return this.currentHass;
+	}
+	set hass(e) {
+		let t = this.currentHass;
+		this.currentHass = e;
+		let n = !t || t.entities !== e.entities || t.devices !== e.devices;
+		n && this.config && (this.tracked = ci(e, this.config)), this.actions.hassChanged(), (n || t.language !== e.language || [...this.tracked].some((n) => t.states[n] !== e.states[n])) && this.requestUpdate();
+	}
+	getCardSize() {
+		return 14;
+	}
+	getGridOptions() {
+		return {
+			columns: "full",
+			rows: "auto"
+		};
+	}
+	static getStubConfig() {
+		return {
+			title: "My home",
+			outside: {
+				image: "/local/house-outside.jpg",
+				house: { outline: [
+					[25, 30],
+					[75, 30],
+					[75, 80],
+					[25, 80]
+				] }
+			}
+		};
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.now = Date.now(), this.clock = setInterval(() => {
+			this.now = Date.now();
+		}, rl), typeof ResizeObserver < "u" && (this.observer = new ResizeObserver(() => {
+			let { clientWidth: e, clientHeight: t } = this;
+			e && t && (e !== this.size.width || t !== this.size.height) && (this.size = {
+				width: e,
+				height: t
+			});
+		}), this.observer.observe(this)), this.config && this.startRouter();
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), clearInterval(this.clock), this.observer?.disconnect(), this.router?.disconnect(), this.actions.dispose(), this.endTransition();
+	}
+	startRouter() {
+		this.router?.disconnect(), this.router = new tl({
+			roomIds: this.config.inside?.rooms.map((e) => e.id) ?? [],
+			start: this.config.start,
+			storageKey: `house-dive:${location.pathname}`,
+			isolated: this.preview,
+			onChange: (e) => void this.move(e)
+		}), this.router.connect(), this.endTransition(), this.route = this.router.route, this.route.level !== "outside" && !this.config.inside && this.router.up();
+	}
+	endTransition() {
+		this.transition++, this.animations.forEach((e) => e.cancel()), this.animations = [], this.leaving = null;
+	}
+	async move(e) {
+		let t = this.route;
+		this.endTransition(), this.route = e;
+		let n = t.level === "outside" != (e.level === "outside"), r = window.matchMedia("(prefers-reduced-motion: reduce)").matches, i = n && !r && typeof this.animate == "function";
+		i && (this.leaving = t.level === "outside" ? "outside" : "inside");
+		let a = this.transition;
+		if (await this.updateComplete, t.level !== e.level && this.renderRoot.querySelector(".frame")?.focus({ preventScroll: !0 }), !i || a !== this.transition) return;
+		let o = this.renderRoot.querySelector("hdc-outside"), s = this.renderRoot.querySelector("hdc-inside");
+		await s.updateComplete, a === this.transition && (this.animations = this.dive(o, s, e.level !== "outside"), await Promise.allSettled(this.animations.map((e) => e.finished)), a === this.transition && this.endTransition());
+	}
+	dive(e, t, n) {
+		let { type: r, anchors: i } = this.config.transition, a = r === "zoom" && i ? ti(i.outside, i.inside, e.pictureBox, t.pictureBox) : null, o = "translate(0px, 0px) scale(1)", s = {
+			duration: nl,
+			easing: il,
+			direction: n ? "normal" : "reverse",
+			fill: "both"
+		}, c = [
+			{
+				opacity: 1,
+				transform: o
+			},
+			{
+				opacity: 1,
+				offset: .35
+			},
+			{
+				opacity: 0,
+				transform: a ? ur(a) : o
+			}
+		], l = [
+			{
+				opacity: 0,
+				transform: a ? ur(ni(a)) : o
+			},
+			{
+				opacity: 0,
+				offset: .25
+			},
+			{
+				opacity: 1,
+				offset: .85
+			},
+			{
+				opacity: 1,
+				transform: o
+			}
+		];
+		return [e.animate(c, s), t.animate(l, s)];
+	}
+	onKey(e) {
+		e.key === "Escape" && this.route.level !== "outside" && (e.stopPropagation(), this.router.up());
+	}
+	render() {
+		let { config: e, currentHass: t, route: n, leaving: r } = this;
+		if (!e || !t) return D;
+		let i = e.outside.energy ? eo(t, e.outside.energy, this.now) : null, a = n.level === "outside", o = n.level === "room" ? n.room : null;
+		return w`
+      <div class="frame ${ri(this.size) ? "narrow" : ""}" tabindex="-1" @keydown=${this.onKey}
+        @hdc-enter=${() => e.inside && this.router.go({ level: "inside" })}
+        @hdc-room=${(e) => this.router.go({
+			level: "room",
+			room: e.detail
+		})}>
+        ${e.inside ? w`<hdc-inside ?inert=${a} ?hidden=${a && r !== "inside"}
+          .config=${e} .hass=${t} .actions=${this.actions} .tick=${this.tick} .room=${o}></hdc-inside>` : D}
+        <hdc-outside ?inert=${!a} ?hidden=${!a && r !== "outside"} .config=${e} .hass=${t} .energy=${i}></hdc-outside>
+        ${o ? w`<hdc-room style="width:${ii(this.size)}px" .config=${e} .hass=${t} .actions=${this.actions} .tick=${this.tick} .room=${o}></hdc-room>` : D}
+        ${a ? D : w`<button class="back glass" @click=${() => this.router.up()}><ha-icon icon="mdi:arrow-left"></ha-icon>${H("back", t.language)}</button>`}
+      </div>`;
+	}
+};
+customElements.get("house-dive-card") || customElements.define("house-dive-card", al);
+var ol = window.customCards ??= [];
+ol.some((e) => e.type === "house-dive-card") || ol.push({
+	type: "house-dive-card",
+	name: "House Dive Card",
+	preview: !1,
+	description: "Dive from the outside of your house into its rooms",
+	documentationURL: "https://github.com/mancuss/ha-house-dive-card"
+});
+export { al as HouseDiveCard };

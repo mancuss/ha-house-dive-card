@@ -50,3 +50,24 @@ export function focusTransform(outline: Point[], picture: Box, view: Size): Tran
     y: view.height / 2 - picture.top - (px.top + px.height / 2) * scale,
   };
 }
+
+/** Moves the outside picture (transform-origin: the view's corner) so that its two anchor points land on the inside ones. */
+export function zoomTransform(out: [Point, Point], inn: [Point, Point], outBox: Box, inBox: Box): Transform {
+  const px = (p: Point, b: Box): Point => [b.left + (p[0] / 100) * b.width, b.top + (p[1] / 100) * b.height];
+  const [o1, o2] = out.map((p) => px(p, outBox));
+  const [i1, i2] = inn.map((p) => px(p, inBox));
+  const scale = Math.hypot(i2[0] - i1[0], i2[1] - i1[1]) / (Math.hypot(o2[0] - o1[0], o2[1] - o1[1]) || 1);
+  return {
+    scale,
+    x: (i1[0] + i2[0]) / 2 - ((o1[0] + o2[0]) / 2) * scale,
+    y: (i1[1] + i2[1]) / 2 - ((o1[1] + o2[1]) / 2) * scale,
+  };
+}
+
+export const inverse = (f: Transform): Transform => ({ scale: 1 / f.scale, x: -f.x / f.scale, y: -f.y / f.scale });
+
+/** Phones held upright get the picture above and the controls below. */
+export const isNarrow = (s: Size): boolean => s.width < 700 && s.height > s.width;
+
+/** Width of the room controls next to the zoomed picture. */
+export const panelWidth = (s: Size): number => Math.max(s.width * 0.38, 360);

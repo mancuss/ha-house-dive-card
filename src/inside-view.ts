@@ -1,12 +1,11 @@
 import { css, html, LitElement, nothing, svg, type TemplateResult } from 'lit';
 import type { Actions } from './actions';
 import { t } from './i18n';
-import { cssTransform, fitPicture, focusTransform, type Box, type Size } from './layout';
+import { cssTransform, fitPicture, focusTransform, isNarrow, panelWidth, type Box, type Size } from './layout';
 import { heatColor, roomDevices, roomSummary, type RoomDevices, type RoomSummary } from './room-devices';
 import { shared } from './styles';
 import type { Config, Hass, RoomConfig } from './types';
 
-const NARROW = 700;
 const HEAT_KEY = 'house-dive:heat';
 
 interface RoomView { room: RoomConfig; devices: RoomDevices; summary: RoomSummary }
@@ -88,7 +87,7 @@ export class InsideView extends LitElement {
     if (width && height && (width !== this.size.width || height !== this.size.height)) this.size = { width, height };
   }
 
-  private get narrow(): boolean { return this.size.width < NARROW && this.size.height > this.size.width; }
+  private get narrow(): boolean { return isNarrow(this.size); }
 
   private get planHeight(): number {
     return this.narrow ? Math.min(this.size.width / this.aspect + 72, this.size.height * 0.55) : this.size.height;
@@ -108,7 +107,7 @@ export class InsideView extends LitElement {
   private get roomArea(): Size {
     return this.narrow
       ? { width: this.size.width, height: this.size.height * 0.4 }
-      : { width: this.size.width - Math.max(this.size.width * 0.38, 360), height: this.size.height };
+      : { width: this.size.width - panelWidth(this.size), height: this.size.height };
   }
 
   render() {

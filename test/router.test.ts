@@ -161,6 +161,20 @@ describe('living inside Home Assistant', () => {
     expect(localStorage.getItem(KEY)).toBe('#inside');
   });
 
+  it('leaves address, history and memory alone when isolated', () => {
+    const onChange = vi.fn();
+    const router = new Router({ roomIds: ['living'], start: 'last', storageKey: KEY, onChange, isolated: true });
+    const before = [history.length, location.href];
+    router.connect();
+    router.go({ level: 'inside' });
+    router.go(living);
+    router.up();
+    expect(router.route).toEqual({ level: 'inside' });
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect([history.length, location.href]).toEqual(before);
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
   it('stops listening after disconnect', () => {
     const { router, onChange } = make();
     router.connect();

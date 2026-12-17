@@ -3,7 +3,7 @@ import './details-panel';
 import type { DetailsKind, DetailsPanel } from './details-panel';
 import { FlowLayer, type NodeName } from './flow-layer';
 import { t } from './i18n';
-import { boundingBox, fitPicture, type Box, type Size } from './layout';
+import { boundingBox, fitPicture, isNarrow, type Box, type Size } from './layout';
 import { moreInfo } from './navigate';
 import { formatEnergy, formatPower, type EnergyState, type Reading } from './readings';
 import { COLORS, shared } from './styles';
@@ -17,7 +17,6 @@ const WEATHER_ICON: Record<string, string> = {
 const NODE_ICON: Record<NodeName, string> = {
   solar: 'mdi:solar-power-variant', battery: 'mdi:home-battery', grid: 'mdi:transmission-tower', home: 'mdi:home',
 };
-const NARROW = 700;
 
 interface NodeText { main: string; sub?: string }
 
@@ -102,7 +101,7 @@ export class OutsideView extends LitElement {
     if (width && height && (width !== this.size.width || height !== this.size.height)) this.size = { width, height };
   }
 
-  private get narrow(): boolean { return this.size.width < NARROW && this.size.height > this.size.width; }
+  private get narrow(): boolean { return isNarrow(this.size); }
 
   private get pictureHeight(): number { return this.narrow ? Math.round(this.size.height * 0.56) : this.size.height; }
 

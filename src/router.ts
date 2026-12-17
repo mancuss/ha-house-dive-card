@@ -4,6 +4,8 @@ export interface RouterOptions {
   roomIds: string[];
   start: 'last' | 'outside';
   storageKey: string;
+  /** Keep the level to itself: no address, history or memory (editor preview). */
+  isolated?: boolean;
   onChange(route: Route): void;
 }
 
@@ -27,6 +29,7 @@ export class Router {
   get route(): Route { return this.current; }
 
   connect(): void {
+    if (this.options.isolated) return;
     this.path = location.pathname;
     const fromAddress = this.parse(location.hash);
     this.current = fromAddress ?? this.remembered() ?? OUTSIDE;
@@ -44,6 +47,7 @@ export class Router {
   /** One level deeper adds a history entry; moving within a level replaces it. */
   go(route: Route): void {
     if (same(route, this.current)) return;
+    if (this.options.isolated) return this.set(route);
     const deeper = depthOf(route) > depthOf(this.current);
     if (deeper && depthOf(route) - depthOf(this.current) > 1) this.write(INSIDE, true);
     this.write(route, deeper);
@@ -53,11 +57,12 @@ export class Router {
   up(): void {
     const depth = depthOf(this.current);
     if (depth === 0) return;
+    const parent = depth === 2 ? INSIDE : OUTSIDE;
+    if (this.options.isolated) return this.set(parent);
     if (history.state?.hdc === depth) {
       history.back();
       return;
     }
-    const parent = depth === 2 ? INSIDE : OUTSIDE;
     this.write(parent, false);
     this.set(parent);
   }
@@ -71,7 +76,7 @@ export class Router {
 
   private set(route: Route): void {
     this.current = route;
-    this.remember();
+    if (!this.options.isolated) this.remember();
     this.options.onChange(route);
   }
 

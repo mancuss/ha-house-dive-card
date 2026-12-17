@@ -1,4 +1,4 @@
-import type { Hass, RoomConfig } from './types';
+import type { Config, Hass, RoomConfig } from './types';
 
 export interface RoomDevices {
   lights: string[];
@@ -26,18 +26,31 @@ const LISTS: Record<string, 'lights' | 'switches' | 'climate' | 'media' | 'cover
 /** Kinds of entities that say something about a device on their own. */
 const OTHER_DOMAINS = ['sensor', 'binary_sensor', 'vacuum', 'fan', 'lock', 'humidifier', 'valve', 'lawn_mower', 'water_heater', 'siren'];
 
+function areaEntities(hass: Hass, area: string | undefined): string[] {
+  if (!area) return [];
+  return Object.values(hass.entities).filter((e) => {
+    const own = e.area_id ?? (e.device_id ? hass.devices[e.device_id]?.area_id : null);
+    return own === area && !e.hidden && !e.entity_category;
+  }).map((e) => e.entity_id);
+}
+
+/** Every entity whose changes can alter what the card shows. */
+export function trackedEntities(hass: Hass, config: Config): Set<string> {
+  const { weather, energy, markers } = config.outside;
+  const ids = [
+    'sun.sun', weather, energy?.solar?.power, energy?.home.power, energy?.grid?.power, energy?.battery?.power, energy?.battery?.level,
+    energy?.today?.production, energy?.today?.consumption, ...markers.map((m) => m.entity),
+    ...(config.inside?.rooms ?? []).flatMap((r) => [...r.add, ...areaEntities(hass, r.area)]),
+  ];
+  return new Set(ids.filter((id): id is string => Boolean(id)));
+}
+
 /** Everything shown in a room: what was added by hand first, then its Home Assistant area. */
 export function roomDevices(hass: Hass, room: RoomConfig): RoomDevices {
   const out: RoomDevices = {
     lights: [], switches: [], climate: [], media: [], covers: [], cameras: [], temperature: null, humidity: null, others: [],
   };
-  const inArea = room.area
-    ? Object.values(hass.entities).filter((e) => {
-        const area = e.area_id ?? (e.device_id ? hass.devices[e.device_id]?.area_id : null);
-        return area === room.area && !e.hidden && !e.entity_category;
-      }).map((e) => e.entity_id)
-    : [];
-  const ids = [...new Set([...room.add, ...inArea])].filter((id) => !room.hide.includes(id));
+  const ids = [...new Set([...room.add, ...areaEntities(hass, room.area)])].filter((id) => !room.hide.includes(id));
 
   const shownDevices = new Set<string>();
   const deviceOf = (id: string) => hass.entities[id]?.device_id ?? null;
