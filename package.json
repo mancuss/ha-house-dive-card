@@ -1,6 +1,6 @@
 {
   "name": "ha-house-dive-card",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "A Home Assistant card that dives from the outside of your house into its rooms",
   "license": "MIT",
   "type": "module",
