@@ -164,6 +164,26 @@ describe('living inside Home Assistant', () => {
     expect(router.route).toEqual({ level: 'outside' });
   });
 
+  it('goes up at once after the sidebar opened the dashboard through its redirect', async () => {
+    const { router, onChange } = make();
+    router.connect();
+    router.go({ level: 'inside' });
+    onChange.mockClear();
+    // Recorded in Home Assistant 2026.12: the link has no view, which is then added with a replace.
+    const view = location.pathname;
+    const popped = new Promise<void>((done) => { window.addEventListener('popstate', () => setTimeout(done), { once: true }); setTimeout(done, 50); });
+    const say = (replace: boolean) => window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace } }));
+    history.pushState({ from: view }, '', '/dashboard');
+    say(false);
+    history.replaceState({ from: view }, '', view);
+    say(true);
+    await popped;
+    expect(location.hash).toBe('#inside');
+    expect(onChange).not.toHaveBeenCalled();
+    await back();
+    expect(router.route).toEqual({ level: 'outside' });
+  });
+
   it('does not go back when Home Assistant replaced the entry', async () => {
     const { router } = make();
     router.connect();

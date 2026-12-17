@@ -26,6 +26,8 @@ export class Router {
   private current: Route = OUTSIDE;
   private path = '';
   private search = '';
+  /** A new history entry was added and has not been dealt with. */
+  private pushed = false;
 
   constructor(private readonly options: RouterOptions) {}
 
@@ -38,6 +40,7 @@ export class Router {
     }
     this.path = location.pathname;
     this.search = location.search;
+    this.pushed = false;
     const fromAddress = this.parse(location.hash);
     const stored = this.stored();
     const kept = !location.hash && stored && history.state?.hdc === depthOf(stored) ? stored : null;
@@ -78,10 +81,13 @@ export class Router {
   }
 
   private readonly onAddress = (e: Event) => {
-    if (location.pathname !== this.path) return; // Home Assistant moved to another page
+    if (e.type === 'popstate') this.pushed = false;
+    else if (!(e as CustomEvent).detail?.replace) this.pushed = true;
+    // Another page, or the dashboard's bare address, which Home Assistant then replaces with ours.
+    if (location.pathname !== this.path) return;
     const route = this.parse(location.hash);
-    const pushed = e.type === 'location-changed' && !(e as CustomEvent).detail?.replace;
-    const duplicate = pushed && !location.hash && location.search === this.search && history.state?.hdc === undefined;
+    const duplicate = this.pushed && !location.hash && location.search === this.search && history.state?.hdc === undefined;
+    this.pushed = false;
     this.search = location.search;
     if (duplicate) history.back(); // this dashboard was chosen in the sidebar again
     else if (!route) this.write(this.current, false);

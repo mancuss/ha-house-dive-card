@@ -2238,10 +2238,10 @@ customElements.define("hdc-room", au);
 // src/router.ts
 var X = { level: "outside" }, Z = { level: "inside" }, Q = (e) => e.level === "outside" ? 0 : e.level === "inside" ? 1 : 2, $ = (e) => `#${encodeURIComponent(e.level === "room" ? e.room : e.level)}`, ou = (e, t) => $(e) === $(t), su = class {
 	constructor(e) {
-		this.options = e, this.current = X, this.path = "", this.search = "", this.onAddress = (e) => {
-			if (location.pathname !== this.path) return;
-			let t = this.parse(location.hash), n = e.type === "location-changed" && !e.detail?.replace && !location.hash && location.search === this.search && history.state?.hdc === void 0;
-			this.search = location.search, n ? history.back() : t ? ou(t, this.current) || this.set(t) : this.write(this.current, !1);
+		this.options = e, this.current = X, this.path = "", this.search = "", this.pushed = !1, this.onAddress = (e) => {
+			if (e.type === "popstate" ? this.pushed = !1 : e.detail?.replace || (this.pushed = !0), location.pathname !== this.path) return;
+			let t = this.parse(location.hash), n = this.pushed && !location.hash && location.search === this.search && history.state?.hdc === void 0;
+			this.pushed = !1, this.search = location.search, n ? history.back() : t ? ou(t, this.current) || this.set(t) : this.write(this.current, !1);
 		};
 	}
 	get route() {
@@ -2252,7 +2252,7 @@ var X = { level: "outside" }, Z = { level: "inside" }, Q = (e) => e.level === "o
 			this.current = this.parse($(this.options.initial ?? X)) ?? X;
 			return;
 		}
-		this.path = location.pathname, this.search = location.search;
+		this.path = location.pathname, this.search = location.search, this.pushed = !1;
 		let e = this.parse(location.hash), t = this.stored(), n = !location.hash && t && history.state?.hdc === Q(t) ? t : null;
 		this.current = e ?? n ?? (this.options.start === "last" ? t : null) ?? X, n ? this.write(n, !1) : e && history.state?.hdc === Q(e) || this.seed(), this.remember(), window.addEventListener("popstate", this.onAddress), window.addEventListener("location-changed", this.onAddress);
 	}
