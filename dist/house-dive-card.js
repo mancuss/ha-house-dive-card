@@ -1014,6 +1014,7 @@ var W = {
     .heat { fill-opacity: 0.42; }
     .room { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; outline: none; transition: stroke 0.2s; }
     .room:hover, .room:focus-visible { stroke: #8fc0ff; }
+    .room.current { pointer-events: none; }
     .label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: stretch; white-space: nowrap; }
     .open { text-align: left; padding: 6px 11px; min-height: 44px; font-size: 14px; font-weight: 500; }
     .open small { display: block; font-size: 13px; opacity: 0.85; font-weight: 400; }
@@ -1121,7 +1122,7 @@ var W = {
 		return T`
       ${this.room !== null && this.room !== r ? T`<polygon class="away" data-room=${r} points=${n}></polygon>` : i ? T`<polygon class="glow" data-room=${r} points=${n}></polygon>` : T`<polygon class="dim" data-room=${r} points=${n}></polygon>`}
       ${a ? T`<polygon class="heat" data-room=${r} points=${n} style="fill:${a}"></polygon>` : D}
-      <polygon class="room" data-room=${r} points=${n} role="button" tabindex=${this.room ? -1 : 0} aria-label=${e.name}
+      <polygon class=${this.room === r ? "room current" : "room"} data-room=${r} points=${n} role="button" tabindex=${this.room ? -1 : 0} aria-label=${e.name}
         @click=${() => this.open(r)} @keydown=${(e) => this.onKey(e, r)}></polygon>`;
 	}
 	values(e, t) {
@@ -2191,7 +2192,7 @@ var X = { level: "outside" }, Z = { level: "inside" }, Q = (e) => e.level === "o
     hdc-outside, hdc-inside { transform-origin: 0 0; }
     [hidden] { display: none !important; }
     [inert] { pointer-events: none; }
-    hdc-room { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; padding: 16px 20px 0 8px; animation: rise 0.45s 0.15s both; }
+    hdc-room { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; padding: 16px 20px 0 28px; background: linear-gradient(to right, transparent, rgba(4, 9, 19, 0.88) 28px); animation: rise 0.45s 0.15s both; }
     .narrow hdc-room { left: 0; top: 40%; width: auto !important; padding: 8px 12px 0; background: linear-gradient(transparent, #040913 24px); }
     .back { position: absolute; z-index: 3; left: 20px; top: 16px; min-height: 48px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; border-radius: 24px; }
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } }

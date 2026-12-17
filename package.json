@@ -16,6 +16,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@mdi/js": "^7.4.47",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "jsdom": "^29.1.1",

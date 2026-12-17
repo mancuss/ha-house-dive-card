@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>House Dive Card demo</title>
+    <link rel="icon" href="data:,">
+    <style>
+      html { --header-height: 56px; background: #040913; }
+      body { margin: 0; font: 15px system-ui, sans-serif; color: #eaf1ff; }
+      header { height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #101a30; }
+      details { position: relative; }
+      summary { cursor: pointer; padding: 10px 14px; border-radius: 10px; background: #1d2b4b; }
+      form { position: absolute; z-index: 9; right: 0; top: 48px; width: 290px; padding: 16px; border-radius: 12px; background: #16223e; box-shadow: 0 10px 40px #000a; display: grid; gap: 12px; }
+      label { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>House Dive Card</strong>
+      <details>
+        <summary>Demo controls</summary>
+        <form>
+          <label>Solar, W <input type="range" name="solar" min="0" max="6000" step="50" value="3400"></label>
+          <label>Home, W <input type="range" name="home" min="0" max="6000" step="50" value="850"></label>
+          <label>Battery, W <input type="range" name="battery" min="-3000" max="3000" step="50" value="1900"></label>
+          <label>Grid, W <input type="range" name="grid" min="-5000" max="6000" step="50" value="-650"></label>
+          <label>Source offline <input type="checkbox" name="offline"></label>
+          <label>Service fails <input type="checkbox" name="fails"></label>
+          <label>Day <input type="checkbox" name="day"></label>
+        </form>
+      </details>
+    </header>
+    <main></main>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

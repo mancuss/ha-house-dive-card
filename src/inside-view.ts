@@ -42,6 +42,7 @@ export class InsideView extends LitElement {
     .heat { fill-opacity: 0.42; }
     .room { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; outline: none; transition: stroke 0.2s; }
     .room:hover, .room:focus-visible { stroke: #8fc0ff; }
+    .room.current { pointer-events: none; }
     .label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: stretch; white-space: nowrap; }
     .open { text-align: left; padding: 6px 11px; min-height: 44px; font-size: 14px; font-weight: 500; }
     .open small { display: block; font-size: 13px; opacity: 0.85; font-weight: 400; }
@@ -147,7 +148,7 @@ export class InsideView extends LitElement {
         : lit ? svg`<polygon class="glow" data-room=${id} points=${points}></polygon>`
         : svg`<polygon class="dim" data-room=${id} points=${points}></polygon>`}
       ${tint ? svg`<polygon class="heat" data-room=${id} points=${points} style="fill:${tint}"></polygon>` : nothing}
-      <polygon class="room" data-room=${id} points=${points} role="button" tabindex=${this.room ? -1 : 0} aria-label=${room.name}
+      <polygon class=${this.room === id ? 'room current' : 'room'} data-room=${id} points=${points} role="button" tabindex=${this.room ? -1 : 0} aria-label=${room.name}
         @click=${() => this.open(id)} @keydown=${(e: KeyboardEvent) => this.onKey(e, id)}></polygon>` as TemplateResult;
   }
 

@@ -50,7 +50,7 @@ export class HouseDiveCard extends LitElement {
     hdc-outside, hdc-inside { transform-origin: 0 0; }
     [hidden] { display: none !important; }
     [inert] { pointer-events: none; }
-    hdc-room { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; padding: 16px 20px 0 8px; animation: rise 0.45s 0.15s both; }
+    hdc-room { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; padding: 16px 20px 0 28px; background: linear-gradient(to right, transparent, rgba(4, 9, 19, 0.88) 28px); animation: rise 0.45s 0.15s both; }
     .narrow hdc-room { left: 0; top: 40%; width: auto !important; padding: 8px 12px 0; background: linear-gradient(transparent, #040913 24px); }
     .back { position: absolute; z-index: 3; left: 20px; top: 16px; min-height: 48px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; border-radius: 24px; }
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
