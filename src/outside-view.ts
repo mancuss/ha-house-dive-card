@@ -1,5 +1,4 @@
 import { css, html, LitElement, nothing, svg, type TemplateResult } from 'lit';
-import './camera-tile';
 import './details-panel';
 import type { DetailsKind, DetailsPanel } from './details-panel';
 import { FlowLayer, type NodeName } from './flow-layer';
@@ -10,6 +9,7 @@ import { panelTiles, type Tile } from './panels';
 import { PictureGuard } from './picture-guard';
 import { formatEnergy, formatPower, type EnergyState, type Reading } from './readings';
 import { COLORS, shared } from './styles';
+import { describeEntity, renderTile, tileStyles } from './tiles';
 import type { Config, Hass, Point } from './types';
 
 const WEATHER_ICON: Record<string, string> = {
@@ -40,7 +40,7 @@ export class OutsideView extends LitElement {
   private layer?: FlowLayer;
   private readonly guard = new PictureGuard(this);
 
-  static styles = [shared, css`
+  static styles = [shared, tileStyles, css`
     :host { display: block; position: absolute; inset: 0; overflow: hidden; }
     .view { position: absolute; inset: 0; }
     .stage { position: absolute; transform-origin: 0 0; }
@@ -71,10 +71,6 @@ export class OutsideView extends LitElement {
     .picture-error { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); }
     .list { position: absolute; left: 16px; right: 16px; bottom: 68px; overflow-y: auto; align-content: start; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .item { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 60px; text-align: left; }
-    .panels { position: absolute; top: 16px; bottom: 16px; z-index: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
-    .panels.right { right: 16px; }
-    .panels.left { left: 16px; top: 68px; bottom: 68px; }
-    .list hdc-camera-tile { grid-column: 1 / -1; }
     .narrow .marker { padding: 0; width: 44px; min-width: 44px; justify-content: center; border-radius: 50%; }
     .narrow .marker span { display: none; }
     .narrow .marker.home { width: auto; border-radius: 14px; padding: 4px 12px; }
@@ -214,14 +210,7 @@ export class OutsideView extends LitElement {
       aria-label=${t('enter_house', this.locale)} @click=${this.enter}><ha-icon icon="mdi:home"></ha-icon><span><b>${t('enter', this.locale)}</b></span></button>`;
   }
 
-  private describe(entity: string, name?: string): { label: string; value: string; icon: string } {
-    const state = this.hass.states[entity];
-    const isCamera = entity.startsWith('camera.');
-    const label = name ?? state?.attributes.friendly_name ?? entity;
-    const value = isCamera ? '' : state ? (this.hass.formatEntityState?.(state) ?? state.state) : t('no_data', this.locale);
-    const icon = isCamera ? 'mdi:cctv' : (state?.attributes.icon ?? 'mdi:information-outline');
-    return { label, value, icon };
-  }
+  private describe(entity: string, name?: string) { return describeEntity(this.hass, entity, name); }
 
   private entityMarker(entity: string, [x, y]: Point, name?: string): TemplateResult {
     const { label, value, icon } = this.describe(entity, name);
@@ -229,14 +218,7 @@ export class OutsideView extends LitElement {
       @click=${() => moreInfo(this, entity)}><ha-icon icon=${icon}></ha-icon><span><b>${label}</b>${value ? html`<small>${value}</small>` : nothing}</span></button>`;
   }
 
-  private tile(tile: Tile): TemplateResult {
-    if (tile.kind === 'camera') {
-      return html`<hdc-camera-tile .hass=${this.hass} .entity=${tile.entity} .name=${tile.name} .live=${this.active}></hdc-camera-tile>`;
-    }
-    const { label, value, icon } = this.describe(tile.entity, tile.name);
-    return html`<button class="item entity glass" style="--node:#c4b5fd" aria-label=${`${label}: ${value}`} @click=${() => moreInfo(this, tile.entity)}>
-      <ha-icon icon=${icon}></ha-icon><span><small>${label}</small><b>${value}</b></span></button>`;
-  }
+  private tile(tile: Tile): TemplateResult { return renderTile(this, this.hass, tile, this.active); }
 
   private list(tiles: Tile[]): TemplateResult {
     const { energy, markers } = this.config.outside;

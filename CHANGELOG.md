@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.2
+
+- Floor plan: rooms with lights on glow warmly and the others are darker, room labels have an icon and coloured readings, and the background has a soft glow.
+- Side panels on the floor plan too (`inside.panels`).
+- A camera found through `area` is named after its device.
+
 ## 0.2.0-beta.1
 
 - Side panels on the outside view (`outside.panels`): live cameras, every camera of an area, and any other entity as a tile. Beside the picture on wide screens, under it on phones.

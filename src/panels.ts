@@ -25,7 +25,17 @@ export function panelTiles(hass: Hass, panels: PanelConfig[]): Tile[] {
     out.push(tile);
   };
   for (const p of panels) {
-    if (p.type === 'area') areaCameras(hass, p.area).forEach((entity) => add({ kind: 'camera', entity }));
+    if (p.type === 'area') {
+      const found = areaCameras(hass, p.area);
+      const deviceOf = (id: string) => hass.entities[id]?.device_id ?? undefined;
+      for (const entity of found) {
+        const id = deviceOf(entity);
+        const device = id ? hass.devices[id] : undefined;
+        // A device with one camera is known by its own name, not by the name of its video channel.
+        const alone = id !== undefined && found.filter((other) => deviceOf(other) === id).length === 1;
+        add({ kind: 'camera', entity, name: alone ? (device?.name_by_user ?? device?.name ?? undefined) : undefined });
+      }
+    }
     else add({ kind: p.type, entity: p.entity, name: p.name });
   }
   return out;

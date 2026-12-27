@@ -35,12 +35,23 @@ function areaEntities(hass: Hass, area: string | undefined): string[] {
   }).map((e) => e.entity_id);
 }
 
+const ROOM_ICONS: [RegExp, string][] = [
+  [/bed|sypial/i, 'mdi:bed'], [/office|study|biur|gabinet/i, 'mdi:desk'], [/bath|shower|toilet|wc|łazien|lazien/i, 'mdi:shower'],
+  [/kitchen|dining|kuchni|jadal/i, 'mdi:silverware-fork-knife'], [/living|lounge|salon/i, 'mdi:sofa'], [/garage|garaż|garaz/i, 'mdi:garage'],
+  [/hall|corridor|foyer|entr|korytarz|hol|wiatro/i, 'mdi:walk'],
+];
+
+/** The room's own icon, or one guessed from its name. */
+export function roomIcon(room: RoomConfig): string {
+  return room.icon ?? ROOM_ICONS.find(([words]) => words.test(`${room.id} ${room.name}`))?.[1] ?? 'mdi:door';
+}
+
 /** Every entity whose changes can alter what the card shows. */
 export function trackedEntities(hass: Hass, config: Config): Set<string> {
   const { weather, energy, markers, panels } = config.outside;
   const ids = [
     'sun.sun', weather, energy?.solar?.power, energy?.home.power, energy?.grid?.power, energy?.battery?.power, energy?.battery?.level,
-    energy?.today?.production, energy?.today?.consumption, ...markers.map((m) => m.entity), ...panelTiles(hass, panels).map((p) => p.entity),
+    energy?.today?.production, energy?.today?.consumption, ...markers.map((m) => m.entity), ...panelTiles(hass, [...panels, ...(config.inside?.panels ?? [])]).map((p) => p.entity),
     ...(config.inside?.rooms ?? []).flatMap((r) => [...r.add, ...areaEntities(hass, r.area)]),
   ];
   return new Set(ids.filter((id): id is string => Boolean(id)));

@@ -193,7 +193,7 @@ export class HouseDiveCard extends LitElement {
         @hdc-enter=${() => config.inside && this.router!.go({ level: 'inside' })}
         @hdc-room=${(e: CustomEvent<string>) => this.router!.go({ level: 'room', room: e.detail })}>
         ${config.inside ? html`<hdc-inside ?inert=${outside} ?hidden=${outside && leaving !== 'inside'}
-          .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room} .size=${this.size}></hdc-inside>` : nothing}
+          .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room} .size=${this.size} .active=${route.level === 'inside'}></hdc-inside>` : nothing}
         <hdc-outside ?inert=${!outside} ?hidden=${!outside && leaving !== 'outside'} .config=${config} .hass=${hass} .energy=${energy} .size=${this.size} .active=${outside}></hdc-outside>
         ${room ? html`<hdc-room style="width:${panelWidth(this.size)}px" .config=${config} .hass=${hass} .actions=${this.actions} .tick=${this.tick} .room=${room}></hdc-room>` : nothing}
         ${outside ? nothing : html`<button class="back glass" @click=${() => this.router!.up()}><ha-icon icon="mdi:arrow-left"></ha-icon>${t('back', hass.language)}</button>`}

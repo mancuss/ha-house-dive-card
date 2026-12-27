@@ -125,6 +125,7 @@ transition:
 | `image` | required | Picture of the floor plan |
 | `heat_range` | `[16, 26]` | Coldest and warmest colour of the temperature tint |
 | `rooms` | none | See below |
+| `panels`, `panels_side` | none, `right` | Tiles beside the floor plan, as in `outside` |
 
 ### `inside.rooms`
 
@@ -137,6 +138,7 @@ transition:
 | `area` | none | ID of a Home Assistant area. Its devices appear in the room |
 | `add` | none | More entities to show |
 | `hide` | none | Entities of the area to leave out |
+| `icon` | guessed from the name | Icon on the label, for example `mdi:sofa` |
 
 ## Measuring positions
 

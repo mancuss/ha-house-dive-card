@@ -44,7 +44,7 @@ export interface Config {
     panels: PanelConfig[];
     panels_side: 'left' | 'right';
   };
-  inside?: { image: string; heat_range: [number, number]; rooms: RoomConfig[] };
+  inside?: { image: string; heat_range: [number, number]; rooms: RoomConfig[]; panels: PanelConfig[]; panels_side: 'left' | 'right' };
   transition: { type: 'zoom' | 'fade'; anchors?: { outside: [Point, Point]; inside: [Point, Point] } };
 }
 

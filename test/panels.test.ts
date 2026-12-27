@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/camera-tile';
+import '../src/inside-view';
 import '../src/outside-view';
 import type { CameraTile } from '../src/camera-tile';
 import type { OutsideView } from '../src/outside-view';
@@ -22,7 +23,7 @@ const registry = {
     'camera.hall': { entity_id: 'camera.hall', area_id: 'hall' },
     'camera.yard_low': { entity_id: 'camera.yard_low', area_id: 'outside', hidden: true },
   },
-  devices: { d1: { id: 'd1', area_id: 'outside' } },
+  devices: { d1: { id: 'd1', area_id: 'outside', name: 'G5 Turret', name_by_user: 'Front gate' } },
 };
 const hass = (over = {}) => makeHass({ ...energyStates(), ...cameras, ...over }, registry);
 const withPanels = (panels: unknown[], more: object = {}) => normalizeConfig({ ...rawConfig, outside: { ...rawConfig.outside, panels, ...more } });
@@ -40,9 +41,17 @@ describe('panelTiles', () => {
     const { panels } = withPanels([{ camera: 'camera.yard', name: 'Back yard' }, { area: 'outside' }, { entity: 'sensor.gate' }]).outside;
     expect(panelTiles(hass(), panels)).toEqual([
       { kind: 'camera', entity: 'camera.yard', name: 'Back yard' },
-      { kind: 'camera', entity: 'camera.gate' },
+      { kind: 'camera', entity: 'camera.gate', name: 'Front gate' },
       { kind: 'entity', entity: 'sensor.gate', name: undefined },
     ]);
+  });
+
+  it('names a camera after its device, unless the device has several', () => {
+    const two = makeHass({ ...cameras, 'camera.gate_wide': st('idle') }, {
+      ...registry, entities: { ...registry.entities, 'camera.gate_wide': { entity_id: 'camera.gate_wide', device_id: 'd1' } },
+    });
+    const names = panelTiles(two, [{ type: 'area', area: 'outside' }]).map((x) => [x.entity, x.name]);
+    expect(names).toEqual([['camera.gate', undefined], ['camera.gate_wide', undefined], ['camera.yard', undefined]]);
   });
 
   it('is watched for changes', () => {
@@ -55,8 +64,8 @@ describe('outside view with panels', () => {
   it('shows every camera of the area as a picture, and other entities as tiles', async () => {
     const el = await outside([{ area: 'outside' }, { entity: 'sensor.gate' }]);
     expect($$(el, '.panels.right hdc-camera-tile').map((c) => (c as CameraTile).entity)).toEqual(['camera.gate', 'camera.yard']);
-    expect($(el, '.panels .item').textContent).toContain('Gate sensor');
-    expect($(el, '.panels .item').textContent).toContain('closed');
+    expect($(el, '.panels .tile').textContent).toContain('Gate sensor');
+    expect($(el, '.panels .tile').textContent).toContain('closed');
   });
 
   it('has no panel column without panels', async () => {
@@ -132,5 +141,37 @@ describe('camera tile', () => {
     const el = await mount<CameraTile>('hdc-camera-tile', { hass: makeHass({ 'camera.gate': st('unavailable') }), entity: 'camera.gate' });
     expect($(el, 'button')).toBeNull();
     expect($(el, '.off').textContent).toContain('unavailable');
+  });
+});
+
+describe('inside view with panels', () => {
+  const inside = (panels: unknown[], props: object = {}) => {
+    const config = normalizeConfig({ ...rawConfig, inside: { ...rawConfig.inside, panels } });
+    return mount<any>('hdc-inside', { config, hass: hass(), actions: { pending: () => undefined }, ...props });
+  };
+
+  it('shows the tiles beside the plan and keeps the plan clear of them', async () => {
+    const size = { width: 1600, height: 800 };
+    const el = await inside([{ area: 'outside' }], { size });
+    expect($$(el, '.panels.right hdc-camera-tile')).toHaveLength(2);
+    expect(el.pictureBox.left + el.pictureBox.width).toBeLessThanOrEqual(1600 - 380 - 32);
+    expect($(await inside([], { size }), '.panels')).toBeNull();
+  });
+
+  it('hides them in a room without moving the plan', async () => {
+    const size = { width: 1600, height: 800 };
+    const el = await inside([{ area: 'outside' }], { size });
+    const before = el.pictureBox;
+    el.room = 'living';
+    await el.updateComplete;
+    expect($(el, '.panels')).toBeNull();
+    expect(el.pictureBox).toEqual(before);
+  });
+
+  it('stops the cameras while the plan is not on screen', async () => {
+    const el = await inside([{ camera: 'camera.gate' }], { active: false });
+    const tile = $<CameraTile>(el, 'hdc-camera-tile');
+    await tile.updateComplete;
+    expect($(tile, 'img')).toBeNull();
   });
 });

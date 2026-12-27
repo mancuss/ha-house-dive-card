@@ -43,7 +43,7 @@ card.setConfig({
     markers: [{ entity: 'camera.parking', position: geometry.parking, name: 'Parking' }],
     panels: [{ camera: 'camera.parking', name: 'Parking' }, { entity: 'sensor.dishwasher' }],
   },
-  inside: { image: 'inside.svg', rooms: geometry.rooms.map((r) => ({ ...r, area: r.id })) },
+  inside: { image: 'inside.svg', rooms: geometry.rooms.map((r) => ({ ...r, area: r.id })), panels: [{ camera: 'camera.parking', name: 'Parking' }] },
   transition: { type: 'zoom', anchors: geometry.anchors },
 });
 const fake = new FakeHass(settings(), (hass) => { card.hass = hass; });

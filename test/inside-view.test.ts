@@ -144,3 +144,14 @@ describe('a picture that failed', () => {
     el.remove();
   });
 });
+
+describe('room labels', () => {
+  it('guesses an icon from the name and prefers the configured one', async () => {
+    const { roomIcon } = await import('../src/room-devices');
+    const room = { id: 'x', name: 'Master bedroom', outline: [], label: [0, 0], add: [], hide: [] } as any;
+    expect(roomIcon(room)).toBe('mdi:bed');
+    expect(roomIcon({ ...room, name: 'Kitchen + dining' })).toBe('mdi:silverware-fork-knife');
+    expect(roomIcon({ ...room, name: 'Attic' })).toBe('mdi:door');
+    expect(roomIcon({ ...room, icon: 'mdi:star' })).toBe('mdi:star');
+  });
+});

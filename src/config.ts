@@ -159,6 +159,8 @@ export function normalizeConfig(raw: unknown): Config {
       image: str(inside.image, 'inside.image'),
       heat_range: inside.heat_range ? point(inside.heat_range, 'inside.heat_range') : [16, 26],
       rooms: rooms(inside.rooms, 'inside.rooms'),
+      panels: panels(inside.panels, 'inside.panels'),
+      panels_side: oneOf(inside.panels_side, ['left', 'right'], 'right', 'inside.panels_side'),
     };
   }
   return config;
