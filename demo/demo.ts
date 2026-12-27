@@ -41,6 +41,7 @@ card.setConfig({
       today: { production: 'sensor.produced', consumption: 'sensor.used' },
     },
     markers: [{ entity: 'camera.parking', position: geometry.parking, name: 'Parking' }],
+    panels: [{ camera: 'camera.parking', name: 'Parking' }, { entity: 'sensor.dishwasher' }],
   },
   inside: { image: 'inside.svg', rooms: geometry.rooms.map((r) => ({ ...r, area: r.id })) },
   transition: { type: 'zoom', anchors: geometry.anchors },

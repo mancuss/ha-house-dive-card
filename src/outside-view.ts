@@ -1,10 +1,12 @@
 import { css, html, LitElement, nothing, svg, type TemplateResult } from 'lit';
+import './camera-tile';
 import './details-panel';
 import type { DetailsKind, DetailsPanel } from './details-panel';
 import { FlowLayer, type NodeName } from './flow-layer';
 import { t } from './i18n';
-import { boundingBox, fitPicture, isNarrow, type Box, type Size } from './layout';
+import { boundingBox, fitPicture, isNarrow, sidePanelWidth, type Box, type Size } from './layout';
 import { moreInfo } from './navigate';
+import { panelTiles, type Tile } from './panels';
 import { PictureGuard } from './picture-guard';
 import { formatEnergy, formatPower, type EnergyState, type Reading } from './readings';
 import { COLORS, shared } from './styles';
@@ -25,13 +27,15 @@ interface NodeText { main: string; sub?: string }
 export class OutsideView extends LitElement {
   static properties = {
     config: { attribute: false }, hass: { attribute: false }, energy: { attribute: false },
-    size: { attribute: false }, aspect: { state: true },
+    size: { attribute: false }, active: { attribute: false }, aspect: { state: true },
   };
   declare config: Config;
   declare hass: Hass;
   declare energy: EnergyState | null;
   /** Measured by the card, because this view may be hidden. */
   declare size: Size;
+  /** False while another level is shown: live cameras stop. */
+  declare active: boolean;
   declare aspect: number;
   private layer?: FlowLayer;
   private readonly guard = new PictureGuard(this);
@@ -67,6 +71,10 @@ export class OutsideView extends LitElement {
     .picture-error { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); }
     .list { position: absolute; left: 16px; right: 16px; bottom: 68px; overflow-y: auto; align-content: start; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .item { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 60px; text-align: left; }
+    .panels { position: absolute; top: 16px; bottom: 16px; z-index: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+    .panels.right { right: 16px; }
+    .panels.left { left: 16px; top: 68px; bottom: 68px; }
+    .list hdc-camera-tile { grid-column: 1 / -1; }
     .narrow .marker { padding: 0; width: 44px; min-width: 44px; justify-content: center; border-radius: 50%; }
     .narrow .marker span { display: none; }
     .narrow .marker.home { width: auto; border-radius: 14px; padding: 4px 12px; }
@@ -80,6 +88,7 @@ export class OutsideView extends LitElement {
     this.energy = null;
     this.size = { width: 1400, height: 800 };
     this.aspect = 16 / 9;
+    this.active = true;
   }
 
   connectedCallback(): void {
@@ -96,9 +105,16 @@ export class OutsideView extends LitElement {
 
   private get pictureHeight(): number { return this.narrow ? Math.round(this.size.height * 0.56) : this.size.height; }
 
+  private get tiles(): Tile[] { return panelTiles(this.hass, this.config.outside.panels); }
+
+  /** Room kept free beside the picture for the tiles. */
+  private get sideSpace(): number { return !this.narrow && this.tiles.length ? sidePanelWidth(this.size) + 32 : 0; }
+
   get pictureBox(): Box {
-    const view = { width: this.size.width, height: this.pictureHeight };
-    return fitPicture(view, this.aspect, this.narrow ? boundingBox(this.config.outside.house.outline) : undefined);
+    const side = this.sideSpace;
+    const view = { width: this.size.width - side, height: this.pictureHeight };
+    const box = fitPicture(view, this.aspect, this.narrow ? boundingBox(this.config.outside.house.outline) : undefined);
+    return side && this.config.outside.panels_side === 'left' ? { ...box, left: box.left + side } : box;
   }
 
   private get locale(): string { return this.hass.language; }
@@ -134,6 +150,7 @@ export class OutsideView extends LitElement {
     const { outside, title } = this.config;
     const box = this.pictureBox;
     const energy = outside.energy;
+    const tiles = this.tiles;
     const classes = ['view', this.narrow && 'narrow', this.energy?.stale && 'stale', window.matchMedia('(hover: none)').matches && 'touch'];
     return html`<div class=${classes.filter(Boolean).join(' ')}>
       <div class="top">${title ? html`<h1>${title}</h1>` : nothing}${this.weather()}</div>
@@ -144,7 +161,9 @@ export class OutsideView extends LitElement {
         ${energy ? (['solar', 'battery', 'grid', 'home'] as NodeName[]).map((n) => (energy[n] ? this.marker(n, energy[n]!.position) : nothing)) : this.enterButton()}
         ${outside.markers.map((m) => this.entityMarker(m.entity, m.position, m.name))}
       </div>
-      ${this.narrow && (energy || outside.markers.length) ? this.list() : nothing}
+      ${!this.narrow && tiles.length
+        ? html`<div class="panels ${outside.panels_side}" style="width:${sidePanelWidth(this.size)}px">${tiles.map((x) => this.tile(x))}</div>` : nothing}
+      ${this.narrow && (energy || outside.markers.length || tiles.length) ? this.list(tiles) : nothing}
       <div class="bottom">${this.summary()}${this.staleNote()}</div>
       <hdc-details .config=${this.config} .hass=${this.hass} .energy=${this.energy}></hdc-details>
     </div>`;
@@ -210,10 +229,19 @@ export class OutsideView extends LitElement {
       @click=${() => moreInfo(this, entity)}><ha-icon icon=${icon}></ha-icon><span><b>${label}</b>${value ? html`<small>${value}</small>` : nothing}</span></button>`;
   }
 
-  private list(): TemplateResult {
+  private tile(tile: Tile): TemplateResult {
+    if (tile.kind === 'camera') {
+      return html`<hdc-camera-tile .hass=${this.hass} .entity=${tile.entity} .name=${tile.name} .live=${this.active}></hdc-camera-tile>`;
+    }
+    const { label, value, icon } = this.describe(tile.entity, tile.name);
+    return html`<button class="item entity glass" style="--node:#c4b5fd" aria-label=${`${label}: ${value}`} @click=${() => moreInfo(this, tile.entity)}>
+      <ha-icon icon=${icon}></ha-icon><span><small>${label}</small><b>${value}</b></span></button>`;
+  }
+
+  private list(tiles: Tile[]): TemplateResult {
     const { energy, markers } = this.config.outside;
     const nodes = (['solar', 'battery', 'grid', 'home'] as NodeName[]).filter((n) => energy?.[n]);
-    return html`<div class="list" style="top:${this.pictureHeight + 12}px">${nodes.map((n) => {
+    return html`<div class="list" style="top:${this.pictureHeight + 12}px">${tiles.map((x) => this.tile(x))}${nodes.map((n) => {
       const { main, sub } = this.text(n);
       const body = html`<ha-icon icon=${NODE_ICON[n]}></ha-icon><span><small>${t(n, this.locale)}</small><b>${main}</b>${sub ? html`<small>${sub}</small>` : nothing}</span>`;
       const style = `--node:${COLORS[n]}`;

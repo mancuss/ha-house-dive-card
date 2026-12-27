@@ -50,6 +50,19 @@ describe('normalizeConfig', () => {
     expect(() => normalizeConfig(raw)).toThrow(path);
   });
 
+  it('reads side panels', () => {
+    const withPanels = (panels: unknown, side?: string) => normalizeConfig({ ...min, outside: { ...min.outside, panels, panels_side: side } }).outside;
+    expect(normalizeConfig(min).outside).toMatchObject({ panels: [], panels_side: 'right' });
+    expect(withPanels([{ camera: 'camera.yard', name: 'Yard' }, { area: 'garden' }, { entity: 'sensor.gate' }], 'left')).toMatchObject({
+      panels_side: 'left',
+      panels: [{ type: 'camera', entity: 'camera.yard', name: 'Yard' }, { type: 'area', area: 'garden' }, { type: 'entity', entity: 'sensor.gate' }],
+    });
+    expect(() => withPanels([{ camera: 'sensor.gate' }])).toThrow('outside.panels[0].camera');
+    expect(() => withPanels([{ camera: 'camera.a', area: 'garden' }])).toThrow('outside.panels[0]');
+    expect(() => withPanels([{ name: 'Nothing' }])).toThrow('outside.panels[0]');
+    expect(() => withPanels([], 'top')).toThrow('outside.panels_side');
+  });
+
   it('works without inside', () => {
     expect(normalizeConfig({ ...min, inside: undefined }).inside).toBeUndefined();
   });

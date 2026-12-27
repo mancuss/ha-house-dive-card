@@ -1,4 +1,5 @@
 import { css, html } from 'lit';
+import { freshPicture } from '../camera-tile';
 import { moreInfo } from '../navigate';
 import { Control } from './base';
 
@@ -33,7 +34,7 @@ export class CameraControl extends Control {
   render() {
     const picture = this.available ? this.state!.attributes.entity_picture : undefined;
     if (!picture) return html`<div class="row unavailable">${this.heading([], this.text('unavailable'))}</div>`;
-    const src = `${picture}${picture.includes('?') ? '&' : '?'}_shot=${this.shot}`;
+    const src = freshPicture(picture, this.shot);
     return html`<button aria-label=${this.friendlyName} @click=${() => moreInfo(this, this.entity)}>
       <img alt="" src=${src}><span class="caption">${this.friendlyName}</span></button>`;
   }

@@ -71,3 +71,6 @@ export const isNarrow = (s: Size): boolean => s.width < 700 && s.height > s.widt
 
 /** Width of the room controls next to the zoomed picture. */
 export const panelWidth = (s: Size): number => Math.max(s.width * 0.38, 360);
+
+/** Width of the tiles beside the outside picture. */
+export const sidePanelWidth = (s: Size): number => Math.round(Math.min(380, Math.max(260, s.width * 0.24)));

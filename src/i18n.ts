@@ -12,6 +12,7 @@ const TEXT = {
     warmer: 'Warmer', cooler: 'Cooler', mode_off: 'Off', mode_auto: 'Auto', mode_heat: 'Heat', brightness: 'Brightness',
     play: 'Play', pause: 'Pause', power: 'Power', volume: 'Volume', volume_up: 'Louder', volume_down: 'Quieter',
     open: 'Open', stop: 'Stop', close_cover: 'Close', rooms: 'Rooms', previous_room: 'Previous room', next_room: 'Next room',
+    live: 'Live',
   },
   pl: {
     solar: 'Panele', battery: 'Bateria', grid: 'Sieć', home: 'Dom',
@@ -26,6 +27,7 @@ const TEXT = {
     warmer: 'Cieplej', cooler: 'Chłodniej', mode_off: 'Wył.', mode_auto: 'Auto', mode_heat: 'Grzanie', brightness: 'Jasność',
     play: 'Odtwórz', pause: 'Pauza', power: 'Zasilanie', volume: 'Głośność', volume_up: 'Głośniej', volume_down: 'Ciszej',
     open: 'Otwórz', stop: 'Zatrzymaj', close_cover: 'Zamknij', rooms: 'Pokoje', previous_room: 'Poprzedni pokój', next_room: 'Następny pokój',
+    live: 'Na żywo',
   },
 } as const;
 

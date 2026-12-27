@@ -1,4 +1,4 @@
-import type { Config, EnergyConfig, MarkerConfig, Point, RoomConfig } from './types';
+import type { Config, EnergyConfig, MarkerConfig, PanelConfig, Point, RoomConfig } from './types';
 
 const RESERVED_IDS = ['outside', 'inside'];
 
@@ -79,6 +79,20 @@ function energy(v: unknown, path: string): EnergyConfig {
   return out;
 }
 
+function panels(v: unknown, path: string): PanelConfig[] {
+  return list(v, path).map((raw, i): PanelConfig => {
+    const p = `${path}[${i}]`;
+    const item = obj(raw, p);
+    const kinds = (['camera', 'entity', 'area'] as const).filter((k) => item[k] !== undefined && item[k] !== null);
+    if (kinds.length !== 1) fail(p, 'give exactly one of camera, entity or area');
+    const kind = kinds[0];
+    const id = str(item[kind], `${p}.${kind}`);
+    if (kind === 'area') return { type: 'area', area: id };
+    if (kind === 'camera' && !id.startsWith('camera.')) fail(`${p}.camera`, 'a camera entity is required');
+    return { type: kind, entity: id, name: optStr(item.name, `${p}.name`) };
+  });
+}
+
 function rooms(v: unknown, path: string): RoomConfig[] {
   const seen = new Set<string>(RESERVED_IDS);
   return list(v, path).map((raw, i) => {
@@ -134,6 +148,8 @@ export function normalizeConfig(raw: unknown): Config {
           name: optStr(m.name, `${p}.name`),
         };
       }),
+      panels: panels(out.panels, 'outside.panels'),
+      panels_side: oneOf(out.panels_side, ['left', 'right'], 'right', 'outside.panels_side'),
     },
     transition: { type, anchors },
   };

@@ -59,6 +59,10 @@ outside:
       consumption: sensor.energy_used_today
   markers:
     - { entity: camera.driveway, position: [62, 74], name: Driveway }
+  panels:
+    - { area: garden }                  # every camera of this area, live
+    - { camera: camera.gate, name: Gate }
+    - { entity: sensor.outdoor_temperature }
 inside:
   image: /local/house-inside.jpg
   rooms:
@@ -98,6 +102,8 @@ transition:
 | `weather` | none | A weather entity |
 | `energy` | none | See below |
 | `markers` | none | Other entities on the picture: `entity`, `position`, optional `name` |
+| `panels` | none | Tiles beside the picture (under it on a phone), in this order. Each is one of: `camera` (a live picture), `area` (a live picture of every camera in that Home Assistant area, so new cameras appear by themselves), or `entity` (name and state). `camera` and `entity` take an optional `name`. A click opens the Home Assistant window |
+| `panels_side` | `right` | `left` or `right` |
 
 ### `outside.energy`
 

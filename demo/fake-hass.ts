@@ -3,7 +3,7 @@ import type { Hass, HassEntity } from '../src/types';
 export interface DemoSettings { solar: number; home: number; battery: number; grid: number; offline: boolean; fails: boolean; day: boolean }
 
 const CAMERA = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#26344f"/><path d="M0 120L320 95V180H0z" fill="#3b4761"/><rect x="120" y="85" width="90" height="42" rx="8" fill="#9db0d0"/></svg>#')}`;
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#26344f"/><path d="M0 120L320 95V180H0z" fill="#3b4761"/><rect x="120" y="85" width="90" height="42" rx="8" fill="#9db0d0"/></svg>')}`;
 
 const entity = (state: string | number, attributes: Record<string, any> = {}): HassEntity =>
   ({ state: String(state), attributes, last_updated: new Date().toISOString() });

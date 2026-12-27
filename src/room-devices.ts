@@ -1,4 +1,5 @@
 import type { Config, Hass, RoomConfig } from './types';
+import { panelTiles } from './panels';
 
 export interface RoomDevices {
   lights: string[];
@@ -36,10 +37,10 @@ function areaEntities(hass: Hass, area: string | undefined): string[] {
 
 /** Every entity whose changes can alter what the card shows. */
 export function trackedEntities(hass: Hass, config: Config): Set<string> {
-  const { weather, energy, markers } = config.outside;
+  const { weather, energy, markers, panels } = config.outside;
   const ids = [
     'sun.sun', weather, energy?.solar?.power, energy?.home.power, energy?.grid?.power, energy?.battery?.power, energy?.battery?.level,
-    energy?.today?.production, energy?.today?.consumption, ...markers.map((m) => m.entity),
+    energy?.today?.production, energy?.today?.consumption, ...markers.map((m) => m.entity), ...panelTiles(hass, panels).map((p) => p.entity),
     ...(config.inside?.rooms ?? []).flatMap((r) => [...r.add, ...areaEntities(hass, r.area)]),
   ];
   return new Set(ids.filter((id): id is string => Boolean(id)));

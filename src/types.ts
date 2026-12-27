@@ -14,6 +14,11 @@ export interface EnergyConfig {
 
 export interface MarkerConfig { entity: string; position: Point; name?: string }
 
+/** A tile beside the outside picture: one camera, one entity, or every camera of an area. */
+export type PanelConfig =
+  | { type: 'camera' | 'entity'; entity: string; name?: string }
+  | { type: 'area'; area: string };
+
 export interface RoomConfig {
   id: string;
   name: string;
@@ -36,6 +41,8 @@ export interface Config {
     weather?: string;
     energy?: EnergyConfig;
     markers: MarkerConfig[];
+    panels: PanelConfig[];
+    panels_side: 'left' | 'right';
   };
   inside?: { image: string; heat_range: [number, number]; rooms: RoomConfig[] };
   transition: { type: 'zoom' | 'fade'; anchors?: { outside: [Point, Point]; inside: [Point, Point] } };
